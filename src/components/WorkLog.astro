@@ -87,14 +87,14 @@ const short: Record<string, string> = { purdue: 'Purdue University', ragaai: 'Ra
   .tl { position: relative; margin-top: clamp(2.5rem, 5vw, 4rem); padding: 2.4rem 0 1rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); touch-action: pan-y; user-select: none; }
   .tl-years { position: absolute; top: .7rem; left: var(--lab); right: 0; height: 1rem; }
   .tl-years span { position: absolute; translate: -50% 0; font-family: var(--mono); font-style: italic; font-size: 1rem; color: var(--fog); }
-  .tl-years span::after { content: ''; position: absolute; left: 50%; top: 1.4rem; width: 1px; height: 100vh; max-height: 15rem; background: rgb(239 232 220 / .07); }
+  .tl-years span::after { content: ''; position: absolute; left: 50%; top: 1.4rem; width: 1px; height: 100vh; max-height: 15rem; background: rgb(var(--paper-c) / .07); }
   .lane { position: relative; z-index: 2; display: grid; grid-template-columns: var(--lab) 1fr; align-items: start; padding-block: .55rem; }
-  .lane + .lane { border-top: 1px dashed rgb(239 232 220 / .08); }
+  .lane + .lane { border-top: 1px dashed rgb(var(--paper-c) / .08); }
   .lane-n { color: var(--fog); padding-top: .55rem; }
   .track { position: relative; height: calc(var(--rows) * 2.6rem); }
   /* roles as fine lines: a hairline span with a dot at each end and the name set above it */
-  .bar { position: absolute; top: calc(var(--row) * 2.6rem); height: 2.6rem; padding: 0; border: 0; background: none; color: rgb(239 232 220 / .72); cursor: pointer; overflow: visible; transform-origin: 0 50%;
-    font: 400 1.12rem/1 var(--serif); text-align: left; transition: color 300ms ease; --c: rgb(239 232 220 / .38); --w: 2px; }
+  .bar { position: absolute; top: calc(var(--row) * 2.6rem); height: 2.6rem; padding: 0; border: 0; background: none; color: rgb(var(--paper-c) / .72); cursor: pointer; overflow: visible; transform-origin: 0 50%;
+    font: 400 1.12rem/1 var(--serif); text-align: left; transition: color 300ms ease; --c: rgb(var(--paper-c) / .38); --w: 2px; }
   .bar::before { content: ''; position: absolute; left: 0; right: 0; bottom: .7rem; height: var(--w); translate: 0 50%; background: var(--c); border-radius: 2px; transition: background 300ms ease, box-shadow 300ms ease, height 300ms var(--ease-out); }
   .bar::after { content: ''; position: absolute; right: -4px; bottom: .7rem; width: 8px; height: 8px; translate: 0 50%; border-radius: 50%; background: var(--ink); box-shadow: inset 0 0 0 1.5px var(--c); transition: background 300ms ease, box-shadow 300ms ease; }
   .bar span { position: absolute; left: -.3rem; bottom: 1.15rem; padding: .1rem .35rem 0 .3rem; white-space: nowrap; background: var(--ink); }
@@ -107,24 +107,24 @@ const short: Record<string, string> = { purdue: 'Purdue University', ragaai: 'Ra
   .bar.one span { left: calc(50% + .9rem); bottom: .38rem; }
   .bar[data-lane="projects"] { --w: 1.5px; }
   .bar[data-lane="projects"]::before { background: repeating-linear-gradient(90deg, var(--c) 0 6px, transparent 6px 10px); }
-  .bar:hover { color: var(--paper); --c: rgb(239 232 220 / .75); }
+  .bar:hover { color: var(--paper); --c: rgb(var(--paper-c) / .75); }
   .bar:focus-visible { outline: 2px solid var(--safelight); outline-offset: 3px; border-radius: 2px; }
   .bar.on { color: var(--safelight); --c: var(--safelight); --w: 3px; }
-  .bar.on::before { box-shadow: 0 0 14px rgb(255 90 31 / .65); }
+  .bar.on::before { box-shadow: 0 0 14px rgb(var(--accent-c) / .65); }
   .bar.on::after { background: var(--safelight); }
   .bar[data-lane="projects"].on::before { background: var(--safelight); }
   .lane-work .lane-n { color: var(--paper); }
   .lane-work .bar { font-size: 1.3rem; }
   /* school: the same line, quieter, no glow */
   .bar[data-bar="purdue"] { font-size: 1rem; }
-  .bar[data-bar="purdue"].on { color: var(--paper); --c: rgb(239 232 220 / .55); --w: 2px; }
+  .bar[data-bar="purdue"].on { color: var(--paper); --c: rgb(var(--paper-c) / .55); --w: 2px; }
   .bar[data-bar="purdue"].on::before { box-shadow: none; }
   .bar[data-bar="purdue"].on::after { background: var(--ink); }
   .tl-area { z-index: 1; position: absolute; top: 0; bottom: 0; left: var(--lab); right: 0; pointer-events: none; }
-  .future { position: absolute; top: 2rem; bottom: 0; right: 0; background: repeating-linear-gradient(-45deg, rgb(239 232 220 / .03) 0 6px, transparent 6px 12px); border-left: 1px dashed rgb(239 232 220 / .3); }
+  .future { position: absolute; top: 2rem; bottom: 0; right: 0; background: repeating-linear-gradient(-45deg, rgb(var(--paper-c) / .03) 0 6px, transparent 6px 12px); border-left: 1px dashed rgb(var(--paper-c) / .3); }
   .future span { position: absolute; right: .4rem; bottom: .3rem; color: var(--fog); font-size: 0.87rem; }
   .ph { position: absolute; top: 0; bottom: 0; left: 0; width: 0; will-change: transform; }
-  .ph-line { position: absolute; top: 1.9rem; bottom: 0; left: -1px; width: 2px; background: var(--safelight); box-shadow: 0 0 14px rgb(255 90 31 / .7); }
+  .ph-line { position: absolute; top: 1.9rem; bottom: 0; left: -1px; width: 2px; background: var(--safelight); box-shadow: 0 0 14px rgb(var(--accent-c) / .7); }
   .ph-knob { position: absolute; top: .15rem; left: 0; translate: -50% 0; padding: .32rem .6rem; border-radius: 3px; background: var(--safelight); color: var(--ink); white-space: nowrap; font-weight: 600; cursor: grab; pointer-events: auto; touch-action: none; }
   .ph-knob:active { cursor: grabbing; }
   .ph-knob:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
@@ -141,7 +141,7 @@ const short: Record<string, string> = { purdue: 'Purdue University', ragaai: 'Ra
   .wc-stat { margin: .4rem 0 .2rem; display: flex; align-items: baseline; flex-wrap: wrap; column-gap: .1rem; row-gap: .2rem; }
   .wc-stat .display { font-size: clamp(2.6rem, 4.4vw, 3.6rem); line-height: .9; color: var(--safelight); font-variant-numeric: tabular-nums; }
   .wc-sl { flex-basis: 100%; color: var(--fog); font-size: .88rem; }
-  .wc ul { margin: .3rem 0 0; padding: 0; list-style: none; display: grid; gap: .5rem; font-size: .93rem; line-height: 1.45; color: rgb(239 232 220 / .85); }
+  .wc ul { margin: .3rem 0 0; padding: 0; list-style: none; display: grid; gap: .5rem; font-size: .93rem; line-height: 1.45; color: rgb(var(--paper-c) / .85); }
   .wc li { padding-left: 1.1rem; position: relative; }
   .wc li::before { content: ''; position: absolute; left: 0; top: .62em; width: .5rem; height: 1px; background: var(--safelight); }
 

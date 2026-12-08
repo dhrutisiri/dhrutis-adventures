@@ -282,7 +282,7 @@ const methods = [
   .rc-area { font-size: 1rem; color: var(--fog-2); }
   .rc-lines { margin: 1.2rem 0 0; font-size: .8rem; display: grid; gap: .5rem; }
   .rc-lines div { display: flex; gap: .5rem; align-items: baseline; }
-  .rc-lines div::after { content: ''; order: 1; flex: 1; border-bottom: 1px dotted rgb(18 16 14 / .35); translate: 0 -3px; }
+  .rc-lines div::after { content: ''; order: 1; flex: 1; border-bottom: 1px dotted rgb(var(--ink-c) / .35); translate: 0 -3px; }
   .rc-lines dt { order: 0; }
   .rc-lines dd { order: 2; margin: 0; text-align: right; }
   .rc-foot { font-size: .95rem; color: var(--fog-2); text-align: center; margin-top: 1.4rem; }
@@ -363,10 +363,10 @@ const methods = [
   .ex-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
   .ex-copy { display: grid; gap: 1.2rem; align-content: center; }
   .ex-copy :global(em) { color: var(--safelight); }
-  .ex-list { list-style: none; padding: 0; margin: .6rem 0 0; display: grid; gap: .5rem; font-size: 1.04rem; color: rgb(239 232 220 / .6); }
+  .ex-list { list-style: none; padding: 0; margin: .6rem 0 0; display: grid; gap: .5rem; font-size: 1.04rem; color: rgb(var(--paper-c) / .6); }
   .ex-list li::before { content: ''; display: inline-block; width: 1.4rem; height: 1px; background: var(--safelight); vertical-align: middle; margin-right: .7rem; }
   .ex { width: 100%; height: min(84svh, 900px); overflow: visible; }
-  .ex .glass { fill: url(#exGlass); stroke: rgb(239 232 220 / .55); stroke-width: 2.5; }
+  .ex .glass { fill: url(#exGlass); stroke: rgb(var(--paper-c) / .55); stroke-width: 2.5; }
   .ex .glass-hl { stroke: rgb(255 255 255 / .35); stroke-width: 5; stroke-linecap: round; fill: none; }
   .ex .band { stroke: #2b2520; stroke-width: 18; }
   .ex .cone { fill: #d9cfc0; stroke: #9e9384; stroke-width: 2; }
@@ -379,7 +379,7 @@ const methods = [
   .ex .stream { fill: none; stroke: #bfe0ef; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: .85; }
   .ex .lab line { stroke: var(--safelight); stroke-width: 1.5; }
   .ex .lab text { fill: var(--paper); font-family: var(--serif); font-size: 30px; }
-  .ex .lab .sub { fill: rgb(239 232 220 / .6); font-family: var(--mono); font-style: italic; font-size: 19px; }
+  .ex .lab .sub { fill: rgb(var(--paper-c) / .6); font-family: var(--mono); font-style: italic; font-size: 19px; }
   .ex .drips circle { fill: #7a3e15; opacity: 0; }
   .ex-sec.static .ex .stream { stroke-dashoffset: 0; }
   @media (max-width: 820px) {

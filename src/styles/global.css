@@ -5,6 +5,7 @@
 
 /* ---------- tokens: the darkroom ---------- */
 :root {
+  --ink-c: 18 16 14; --paper-c: 239 232 220; --accent-c: 255 90 31;
   --ink: #12100e; /* the room */
   --ink-2: #1b1815;
   --ink-3: #26221e;
@@ -12,10 +13,10 @@
   --paper-2: #e4dccd;
   --fog: #a59d92; /* secondary text on ink */
   --fog-2: #6e675f; /* secondary text on paper */
-  --line: rgb(239 232 220 / 0.14);
-  --line-paper: rgb(18 16 14 / 0.14);
+  --line: rgb(var(--paper-c) / 0.14);
+  --line-paper: rgb(var(--ink-c) / 0.14);
   --safelight: #ff5a1f; /* the one accent */
-  --safelight-soft: rgb(255 90 31 / 0.16);
+  --safelight-soft: rgb(var(--accent-c) / 0.16);
   --grease: #e2352b; /* grease pencil red on contact sheets */
 
   --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
@@ -33,6 +34,14 @@
 
   color-scheme: dark;
 }
+
+/* ---------- palettes (try-outs) ---------- */
+html[data-palette="midnight"] { --ink-c: 14 19 32; --paper-c: 241 234 217; --accent-c: 233 196 106; --ink: #0e1320; --ink-2: #151b2b; --ink-3: #1f2638; --paper: #f1ead9; --paper-2: #e5dcc8; --fog: #9aa0ad; --fog-2: #6a6c74; --safelight: #e9c46a; --grease: #d9534f; }
+html[data-palette="pine"] { --ink-c: 15 22 18; --paper-c: 239 233 220; --accent-c: 232 160 168; --ink: #0f1612; --ink-2: #16201a; --ink-3: #202b24; --paper: #efe9dc; --paper-2: #e2dbcb; --fog: #9aa69c; --fog-2: #66706a; --safelight: #e8a0a8; --grease: #d9534f; }
+html[data-palette="cocoa"] { --ink-c: 22 16 12; --paper-c: 240 229 211; --accent-c: 142 197 255; --ink: #16100c; --ink-2: #1f1813; --ink-3: #2b221b; --paper: #f0e5d3; --paper-2: #e3d6c0; --fog: #ab9d8c; --fog-2: #74685b; --safelight: #8ec5ff; --grease: #e0574a; }
+html[data-palette="wine"] { --ink-c: 23 13 16; --paper-c: 243 229 223; --accent-c: 255 107 129; --ink: #170d10; --ink-2: #211418; --ink-3: #2d1c21; --paper: #f3e5df; --paper-2: #e8d5cd; --fog: #b09a9c; --fog-2: #786466; --safelight: #ff6b81; --grease: #ff6b81; }
+html[data-palette="graphite"] { --ink-c: 16 17 17; --paper-c: 236 235 228; --accent-c: 197 224 107; --ink: #101111; --ink-2: #181a19; --ink-3: #232625; --paper: #ecebe4; --paper-2: #dddcd3; --fog: #9ea19c; --fog-2: #686b67; --safelight: #c5e06b; --grease: #e0574a; }
+
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: auto; }

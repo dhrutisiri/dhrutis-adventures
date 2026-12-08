@@ -225,7 +225,7 @@ const rolls = logged.map((t) => {
   .world .sphere { fill: var(--ink-2); }
   .world .grat { fill: none; stroke: var(--line); stroke-width: .5; }
   .world .land { fill: var(--ink-3); }
-  .world .bord { fill: none; stroke: rgb(239 232 220 / .1); stroke-width: .5; }
+  .world .bord { fill: none; stroke: rgb(var(--paper-c) / .1); stroke-width: .5; }
   .arc { fill: none; stroke: var(--safelight); stroke-width: 1.2; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 2000ms var(--ease-in-out) forwards; animation-delay: calc(900ms + var(--i) * 300ms); }
   .arc.upcoming { stroke: var(--paper); stroke-dasharray: .012 .012; stroke-dashoffset: 0; animation: march 30s linear infinite, fadeIn 1s ease both; animation-delay: 0s, calc(900ms + var(--i) * 300ms); opacity: .7; }
   @keyframes draw { to { stroke-dashoffset: 0; } }
@@ -263,8 +263,8 @@ const rolls = logged.map((t) => {
   .acc:not(:has(.panel:hover, .panel:focus-visible)) .panel:first-child .pname, .panel:hover .pname, .panel:focus-visible .pname { rotate: 0deg; translate: 0 0; }
   .acc:not(:has(.panel:hover, .panel:focus-visible)) .panel:first-child .pmeta, .panel:hover .pmeta, .panel:focus-visible .pmeta { opacity: .8; transition-delay: 300ms; }
   .panel.unexp { background: repeating-linear-gradient(90deg, #1a1714 0 2px, #14120f 2px 6px); }
-  .panel.unexp .pimg::before { content: ''; position: absolute; inset: 18% 22%; border: 1px dashed rgb(239 232 220 / .22); }
-  .panel.unexp .pname { color: rgb(239 232 220 / .7); font-style: italic; }
+  .panel.unexp .pimg::before { content: ''; position: absolute; inset: 18% 22%; border: 1px dashed rgb(var(--paper-c) / .22); }
+  .panel.unexp .pname { color: rgb(var(--paper-c) / .7); font-style: italic; }
   @media (max-width: 820px) {
     .acc { flex-direction: column; height: auto; }
     .panel, .panel:first-child { flex: none; height: 9rem; }
@@ -318,11 +318,11 @@ const rolls = logged.map((t) => {
   .map { margin: 0; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--line); background: #0d0c0b; }
   .map svg { width: 100%; height: auto; }
   .map .sea { fill: #0f1416; }
-  .map .grat { fill: none; stroke: rgb(239 232 220 / .05); stroke-width: .6; }
-  .map .land { fill: #23201c; stroke: rgb(239 232 220 / .18); stroke-width: .7; }
+  .map .grat { fill: none; stroke: rgb(var(--paper-c) / .05); stroke-width: .6; }
+  .map .land { fill: var(--ink-3); stroke: rgb(var(--paper-c) / .18); stroke-width: .7; }
   .map .lake { fill: #0f1416; }
-  .map .state { fill: none; stroke: rgb(239 232 220 / .08); stroke-width: .6; }
-  .map .water { fill: rgb(239 232 220 / .28); font-family: var(--serif); font-style: italic; text-anchor: middle; letter-spacing: .02em; }
+  .map .state { fill: none; stroke: rgb(var(--paper-c) / .08); stroke-width: .6; }
+  .map .water { fill: rgb(var(--paper-c) / .28); font-family: var(--serif); font-style: italic; text-anchor: middle; letter-spacing: .02em; }
   .leg { fill: none; stroke: var(--safelight); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
   .leg.flight { stroke: var(--paper); stroke-width: 1.6; }
   .leg.boat { stroke: #7fc4d8; }
@@ -379,7 +379,7 @@ const rolls = logged.map((t) => {
   .plan { margin-top: 2rem; border-top: 1px solid var(--line-paper); }
   .plan li { display: grid; grid-template-columns: 2.4rem 1fr auto; gap: 1rem; align-items: baseline; padding: 1rem 0; border-bottom: 1px solid var(--line-paper); }
   .blank { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; background: #171411; padding: 1.4rem; border-radius: var(--r); rotate: 2deg; }
-  .blank span { aspect-ratio: 3 / 2; border-radius: 2px; background: linear-gradient(100deg, #201c18 30%, #2e2924 50%, #201c18 70%) 0 0 / 300% 100%; animation: shimmer 2.4s linear infinite; animation-delay: calc(var(--i) * 120ms); }
+  .blank span { aspect-ratio: 3 / 2; border-radius: 2px; background: linear-gradient(100deg, var(--ink-2) 30%, var(--ink-3) 50%, var(--ink-2) 70%) 0 0 / 300% 100%; animation: shimmer 2.4s linear infinite; animation-delay: calc(var(--i) * 120ms); }
   @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -200% 0; } }
   .blank p { grid-column: 1 / -1; color: #c9a15a; text-align: center; font-size: 0.92rem; }
   @media (max-width: 900px) { .soon-grid { grid-template-columns: 1fr; } }

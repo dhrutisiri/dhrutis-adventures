@@ -258,7 +258,7 @@ const marquee = ['Throne of Glass', 'Kenai Fjords', 'Dog sledding on a glacier',
   .name .ch:nth-child(2n) { font-style: italic; color: var(--safelight); }
   @keyframes chIn { from { opacity: 0; transform: translateY(40%) rotate(4deg); filter: blur(10px); } }
   .vf { position: absolute; inset: clamp(4.5rem, 9vh, 6rem) var(--pad) clamp(1.25rem, 4vh, 2.5rem); z-index: 3; pointer-events: none; }
-  .vf i { position: absolute; width: 28px; height: 28px; border: 0 solid rgb(239 232 220 / .7); animation: vfIn 900ms var(--ease-out) 1600ms both; }
+  .vf i { position: absolute; width: 28px; height: 28px; border: 0 solid rgb(var(--paper-c) / .7); animation: vfIn 900ms var(--ease-out) 1600ms both; }
   .vf i:nth-child(1) { left: 0; top: 0; border-width: 1.5px 0 0 1.5px; }
   .vf i:nth-child(2) { right: 0; top: 0; border-width: 1.5px 1.5px 0 0; }
   .vf i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 1.5px 1.5px; }
@@ -291,7 +291,7 @@ const marquee = ['Throne of Glass', 'Kenai Fjords', 'Dog sledding on a glacier',
   /* ---------- intro ---------- */
   .intro-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 30%); gap: clamp(2.5rem, 6vw, 6rem); align-items: start; }
   .statement { font-family: var(--serif); font-size: clamp(2rem, 4.1vw, 3.9rem); line-height: 1.08; letter-spacing: -0.012em; text-wrap: pretty; }
-  .statement :global(.w) { color: rgb(239 232 220 / .2); transition: color 400ms ease; }
+  .statement :global(.w) { color: rgb(var(--paper-c) / .2); transition: color 400ms ease; }
   .statement :global(.w.lit) { color: var(--paper); }
   .statement :global(.w.hot) { color: var(--safelight); font-style: italic; }
   .card-id { position: sticky; top: 6rem; display: grid; gap: 1.4rem; }
