@@ -276,4 +276,4 @@ section { position: relative; }
 .liq-cv.on { opacity: 1; }
 .ink-cv { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 170; pointer-events: none; opacity: 0; }
 .ink-cv.on { opacity: 1; }
-html.ink-in::after { content: ''; position: fixed; inset: 0; z-index: 171; background: var(--safelight); }
+html.ink-in::after { content: ''; position: fixed; inset: 0; z-index: 171; background: var(--em); }

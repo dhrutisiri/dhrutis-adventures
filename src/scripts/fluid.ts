@@ -227,7 +227,7 @@ function ink() {
 
   // arriving: start covered, then drain
   if (root.classList.contains('ink-in')) {
-    const col = token('--safelight');
+    const col = token('--em');
     paint(1, 1, .5, .5, col);
     cv.classList.add('on');
     root.classList.remove('ink-in');
@@ -246,7 +246,7 @@ function ink() {
     if (url.pathname === location.pathname && url.search === location.search) return; // same page / hash links
     e.preventDefault();
     going = true;
-    const col = token('--safelight');
+    const col = token('--em');
     const cx = e.clientX / innerWidth || .5, cy = 1 - (e.clientY / innerHeight || .5);
     cv.classList.add('on');
     try { sessionStorage.setItem('ink', '1'); } catch {}
