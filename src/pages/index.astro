@@ -55,7 +55,7 @@ const marquee = ['Throne of Glass', 'Kenai Fjords', 'Dog sledding on a glacier',
       <div class="plate si-scene" data-plate data-focal="44,58">
         <img class="bg" src="/media/home/hero-1920.webp" srcset="/media/home/hero-1280.webp 1280w, /media/home/hero-1920.webp 1920w, /media/home/hero-2576.webp 2576w" sizes="100vw" width="1920" height="1440" alt="Dhruti standing on the rocks beside the railroad tracks at Turnagain Arm, Alaska, holding a camera, low clouds over the mountains" fetchpriority="high" />
         <h1 class="name" data-name><span class="sr">Dhruti’s Adventures</span><span aria-hidden="true">{'Dhruti'.split('').map((c, i) => <span class="ch" style={`--i:${i}`}><span class="chi">{c}</span></span>)}</span></h1>
-        <img class="cut" src="/media/home/hero-cut-1920.webp" srcset="/media/home/hero-cut-1280.webp 1280w, /media/home/hero-cut-1920.webp 1920w, /media/home/hero-cut-2576.webp 2576w" sizes="100vw" width="1920" height="1440" alt="" aria-hidden="true" />
+        <img class="cut" src="/media/home/hero-crop-1920.webp" srcset="/media/home/hero-crop-1280.webp 104w, /media/home/hero-crop-1920.webp 156w, /media/home/hero-crop-2576.webp 209w" sizes="max(8.2vw, 11svh)" width="156" height="516" alt="" aria-hidden="true" />
       </div>
       {walk.map((w) => (
         <div class="si-scene walk" data-focal={w.focal} aria-hidden="true">
@@ -221,9 +221,9 @@ const marquee = ['Throne of Glass', 'Kenai Fjords', 'Dog sledding on a glacier',
   /* ---------- cover ---------- */
   .cover { position: relative; background: #000; }
   .stage { height: 100svh; min-height: 560px; position: relative; overflow: clip; }
-  .plate { position: absolute; inset: 0; will-change: transform; }
-  .walk { position: absolute; inset: 0; will-change: transform, clip-path; }
-  .walk img { width: 100%; height: 100%; object-fit: cover; }
+  .plate { position: absolute; inset: 0; will-change: transform; backface-visibility: hidden; }
+  .walk { position: absolute; inset: 0; overflow: hidden; will-change: transform; backface-visibility: hidden; }
+  .walk img { width: 100%; height: 100%; object-fit: cover; will-change: transform; }
   :global(.si-static) .walk, :global(.si-static) .si-caps { display: none; }
   .si-caps { position: absolute; z-index: 20; left: calc(var(--pad) + 1.4rem); right: var(--pad); bottom: clamp(5.5rem, 14vh, 9rem); pointer-events: none; display: grid; }
   .si-cap { grid-area: 1 / 1; margin: 0; color: var(--paper); line-height: .92; text-shadow: 0 2px 30px rgb(0 0 0 / .45); visibility: hidden; }
@@ -231,7 +231,13 @@ const marquee = ['Throne of Glass', 'Kenai Fjords', 'Dog sledding on a glacier',
   .si-cap em { display: block; font-family: var(--serif); font-size: clamp(2.6rem, 7.2vw, 7.4rem); color: var(--paper); margin-top: -.08em; padding-left: .08em; }
   .plate img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 44% 60%; }
   .bg { animation: develop 2600ms var(--ease-out) 300ms both; }
-  .cut { z-index: 2; animation: develop 2600ms var(--ease-out) 300ms both; }
+  /* just her outline, placed where she stands in the photo (cover-fit math), so the browser only blends a sliver */
+  .plate { container-type: size; --ox: .44; }
+  .plate .cut { --dw: max(100cqw, 133.333cqh); z-index: 2; inset: auto; height: auto; object-fit: fill;
+    left: calc((100cqw - var(--dw)) * var(--ox) + var(--dw) * .39583);
+    top: calc((100cqh - var(--dw) * .75) * .6 + var(--dw) * .75 * .4625);
+    width: calc(var(--dw) * .08125);
+    animation: develop 2600ms var(--ease-out) 300ms both; }
   @keyframes develop {
     0% { filter: brightness(0) contrast(1.6) sepia(1) hue-rotate(-30deg) saturate(3); }
     35% { filter: brightness(.5) contrast(1.5) sepia(.9) hue-rotate(-30deg) saturate(2.4); }
@@ -271,6 +277,7 @@ const marquee = ['Throne of Glass', 'Kenai Fjords', 'Dog sledding on a glacier',
   @keyframes drip { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
   @media (max-width: 720px) {
     .plate img { object-position: 42% 60%; }
+    .plate { --ox: .42; }
     .name { font-size: 34vw; top: 46%; }
     .tr { display: none; }
     .tag { max-width: 24ch; bottom: 3rem; }
