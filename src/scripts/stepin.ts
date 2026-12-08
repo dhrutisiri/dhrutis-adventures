@@ -25,6 +25,9 @@ export function stepInside(root: HTMLElement, opts: Opts = {}) {
   });
   caps.forEach((c, i) => gsap.set(c, i === 0 ? { autoAlpha: 0, y: 40 } : { autoAlpha: 0, y: 60 }));
 
+  // decode the photos ahead of time so the first zoom into each doesn't stall
+  scenes.forEach((s) => s.querySelectorAll('img').forEach((im) => { im.loading = 'eager'; im.decode?.().catch(() => {}); }));
+
   const tl = gsap.timeline({ defaults: { ease: 'none' } });
   opts.intro?.(tl);
   tl.to(caps[0] ?? {}, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, opts.intro ? '<0.2' : 0);
@@ -36,11 +39,12 @@ export function stepInside(root: HTMLElement, opts: Opts = {}) {
     const [fx, fy] = focal(prev);
     gsap.set(next, { clipPath: windowAt([fx, fy]), transformOrigin: `${fx}% ${fy}%` });
     tl.addLabel(`z${i}`);
-    if (caps[i - 1]) tl.to(caps[i - 1], { autoAlpha: 0, y: -50, filter: 'blur(8px)', duration: 0.45, ease: 'power2.in' }, `z${i}`);
+    if (caps[i - 1]) tl.to(caps[i - 1], { autoAlpha: 0, y: -50, duration: 0.45, ease: 'power2.in' }, `z${i}`);
     tl.set(next, { autoAlpha: 1 }, `z${i}`);
-    tl.to(prev, { scale: 3.2, filter: 'blur(3px) brightness(1.15)', duration: 1.2, ease: 'power2.in' }, `z${i}`);
+    tl.to(prev, { scale: 3.2, duration: 1.2, ease: 'power2.in' }, `z${i}`);
+    tl.set(prev, { autoAlpha: 0 }, `z${i}+=1.3`); // fully covered: stop painting it
     tl.to(next, { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, duration: 1.2, ease: 'power3.inOut' }, `z${i}+=0.1`);
-    if (caps[i]) tl.fromTo(caps[i], { autoAlpha: 0, y: 60, filter: 'blur(8px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.55, ease: 'power2.out' }, `z${i}+=0.85`);
+    if (caps[i]) tl.fromTo(caps[i], { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: 'power2.out' }, `z${i}+=0.85`);
     tl.to({}, { duration: 0.55 });
   }
 
@@ -50,7 +54,7 @@ export function stepInside(root: HTMLElement, opts: Opts = {}) {
     start: 'top top',
     end: () => '+=' + Math.round(innerHeight * scenes.length * per),
     pin: true,
-    scrub: 0.7,
+    scrub: 0.4,
     animation: tl,
     anticipatePin: 1,
     invalidateOnRefresh: true,

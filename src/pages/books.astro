@@ -80,7 +80,7 @@ const starR = (b: Book) => +(2.6 + (b.pages / maxPages) * 4.2).toFixed(2);
 // background dust, seeded so every build matches
 let seed = 7;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-const dust = Array.from({ length: 420 }, (_, i) => ({ x: Math.round(-400 + rnd() * 2400), y: Math.round(-500 + rnd() * 2000), r: +(0.35 + rnd() ** 3 * 1.6).toFixed(2), o: +(0.2 + rnd() * 0.6).toFixed(2), tw: i % 4 === 0, d: +(rnd() * 6).toFixed(2) }));
+const dust = Array.from({ length: 170 }, (_, i) => ({ x: Math.round(-400 + rnd() * 2400), y: Math.round(-500 + rnd() * 2000), r: +(0.35 + rnd() ** 3 * 1.6).toFixed(2), o: +(0.2 + rnd() * 0.6).toFixed(2), tw: i % 4 === 0, d: +(rnd() * 6).toFixed(2) }));
 
 // what the client script needs for the camera
 const skyData = cons.map((c) => ({ id: c.id, pts: c.pts }));
@@ -130,10 +130,7 @@ const detail = books.map((b) => ({
           <radialGradient id="neb-b"><stop offset="0" stop-color="#7fb2ff" stop-opacity=".12" /><stop offset="1" stop-color="#7fb2ff" stop-opacity="0" /></radialGradient>
         </defs>
         <g data-far>
-          <ellipse cx="820" cy="520" rx="980" ry="210" fill="url(#neb-b)" transform="rotate(-18 820 520)" />
-          <ellipse cx="1180" cy="760" rx="520" ry="260" fill="url(#neb-a)" />
-          <ellipse cx="300" cy="300" rx="420" ry="240" fill="url(#neb-a)" opacity=".6" />
-          {dust.map((d) => <circle cx={d.x} cy={d.y} r={d.r} opacity={d.o} class={d.tw ? 'tw' : undefined} style={d.tw ? `--d:${d.d}s` : undefined} />)}
+          {dust.map((d) => <circle cx={d.x} cy={d.y} r={d.r} opacity={d.o} />)}
         </g>
         <g data-near>
           {cons.map((c) => (
@@ -320,11 +317,9 @@ const detail = books.map((b) => ({
   .bhero-foot .lede { max-width: 34rem; }
 
   /* ---------- sky stage ---------- */
-  .stage { position: relative; height: 100svh; overflow: hidden; background: radial-gradient(90% 70% at 60% 45%, #15151d 0%, #0b0a09 75%); }
+  .stage { position: relative; height: 100svh; overflow: hidden; background: radial-gradient(40% 22% at 50% 42%, rgb(127 178 255 / .07), transparent 70%), radial-gradient(30% 26% at 72% 66%, rgb(255 154 98 / .05), transparent 70%), radial-gradient(90% 70% at 60% 45%, #15151d 0%, #0b0a09 75%); }
   .sky { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .sky [data-far] circle { fill: #f4ecdf; }
-  .sky .tw { animation: tw 3.6s ease-in-out infinite; animation-delay: var(--d); }
-  @keyframes tw { 50% { opacity: .08; } }
 
   .con .e { stroke: var(--t); stroke-width: 1.1; stroke-opacity: .55; stroke-linecap: round; stroke-dasharray: 1; }
   .sky.close .con .e { stroke-width: .7; }
@@ -336,6 +331,8 @@ const detail = books.map((b) => ({
   .bs .halo { opacity: .55; }
   .bs .core { fill: #fffaf0; }
   .bs .flare { stroke: #fff6e6; stroke-width: .7; stroke-opacity: .55; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .bs .pulse { animation-play-state: paused !important; }
+  .con.on .bs .pulse { animation-play-state: running !important; }
   .bs .pulse { fill: none; stroke: var(--t); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: 0; transform-box: fill-box; transform-origin: center; animation: pulse 4s var(--ease-out) infinite; animation-delay: var(--d); }
   @keyframes pulse { 0% { opacity: .7; transform: scale(.6); } 70%, 100% { opacity: 0; transform: scale(2.4); } }
   .bl { font-family: var(--sans); font-size: 9px; fill: #efe8dc; opacity: 0; pointer-events: none; transition: opacity 500ms ease; paint-order: stroke; stroke: #0b0a09; stroke-width: 3px; }
@@ -567,7 +564,7 @@ const detail = books.map((b) => ({
     railBtns[i]?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
     svg.classList.toggle('close', i < ALL);
     svg.classList.toggle('wide', i >= ALL);
-    conEls.forEach((c, k) => c.classList.toggle('dim', i < ALL && k !== i));
+    conEls.forEach((c, k) => { c.classList.toggle('dim', i < ALL && k !== i); c.classList.toggle('on', k === i); });
   };
 
   // star parts, for the reveal
@@ -621,7 +618,7 @@ const detail = books.map((b) => ({
       start: 'top top',
       end: () => '+=' + Math.round(innerHeight * (ALL + 1) * 0.95),
       pin: true,
-      scrub: 0.9,
+      scrub: 0.5,
       animation: tl,
       invalidateOnRefresh: true,
       snap: { snapTo: holdAt, duration: { min: 0.4, max: 1.1 }, delay: 0.12, ease: 'power2.inOut', directional: true } as any,

@@ -13,7 +13,7 @@ document.documentElement.classList.remove('no-js');
 // ---------- smooth scroll ----------
 export let lenis: Lenis | null = null;
 if (!reduced) {
-  lenis = new Lenis({ lerp: 0.11, smoothWheel: true });
+  lenis = new Lenis({ lerp: 0.16, smoothWheel: true });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis!.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
