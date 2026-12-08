@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import WorkLog from '../components/WorkLog.astro';
 import Img from '../components/Img.astro';
 import Icon from '../components/Icon.astro';
 import Marquee from '../components/Marquee.astro';
@@ -100,6 +101,9 @@ const marquee = ['Throne of Glass', 'Kenai Fjords', 'Dog sledding on a glacier',
   </section>
 
   <Marquee items={marquee} />
+
+  <!-- 2b. the work so far: a timeline with a playhead you drag -->
+  <WorkLog />
 
   <!-- 3. the three rooms -->
   <section class="rooms sec" aria-labelledby="rooms-h">

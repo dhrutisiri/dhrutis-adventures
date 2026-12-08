@@ -1,0 +1,252 @@
+---
+// The work so far: a timeline you scrub with a playhead. What was happening at that month lights up below.
+import { roles, ongoing, skills, links, timeline } from '../data/work';
+
+const idx = (m: string) => { const [y, mo] = m.split('-').map(Number); return (y - 2024) * 12 + (mo - 8); };
+const SPAN = idx(timeline.end) + 1;
+const pct = (n: number) => ((n / SPAN) * 100).toFixed(3) + '%';
+const lanes = [
+  { id: 'school', name: 'School', rows: 1 },
+  { id: 'work', name: 'Internships', rows: 2 },
+  { id: 'projects', name: 'Projects', rows: 2 },
+] as const;
+const years = [2025, 2026, 2027, 2028].map((y) => ({ y, at: pct((y - 2024) * 12 - 7) }));
+const short: Record<string, string> = { purdue: 'Purdue University', ragaai: 'RagaAI', datamine: 'Data Mine × Knudsen', isb: 'ISB', bellementis: 'Bellementis', scrollmark: 'Scrollmark', oe: 'OE Tysons' };
+---
+<section class="work sec" id="work" aria-labelledby="work-h" data-work>
+  <div class="wrap">
+    <div class="head-row">
+      <h2 class="h2" id="work-h" data-split>The work <em>so far</em></h2>
+      <p class="muted">Drag the playhead through time, or tap a bar. Whatever I was working on that month shows up below.</p>
+    </div>
+
+    <div class="tl" data-tl data-span={SPAN} data-start={timeline.start}>
+      <div class="tl-years" aria-hidden="true">
+        {years.map((y) => <span style={`left:${y.at}`}>{y.y}</span>)}
+      </div>
+      {lanes.map((l) => (
+        <div class="lane" style={`--rows:${l.rows}`}>
+          <span class="lane-n mono">{l.name}</span>
+          <div class="track">
+            {roles.filter((r) => r.lane === l.id).map((r) => {
+              const a = idx(r.start), b = idx(r.end) + 1;
+              return (
+                <button class:list={['bar', { thin: b - a <= 4, one: b - a === 1 }]} type="button" data-bar={r.id} data-a={a} data-b={b}
+                  style={`left:${pct(a)};width:${pct(b - a)};--row:${r.row}`} aria-label={`${r.title}, ${r.org}, ${r.when}`}>
+                  <span>{short[r.id] ?? r.org}</span>{r.badge && <i aria-hidden="true">★</i>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+      <div class="tl-area" data-area>
+        <div class="future" data-future aria-hidden="true"><span class="mono">Unexposed · graduating May 2028</span></div>
+        <div class="ph" data-ph>
+          <div class="ph-line" aria-hidden="true"></div>
+          <div class="ph-knob mono" role="slider" tabindex="0" aria-label="Month on the timeline" aria-valuemin="0" aria-valuemax={SPAN - 1} aria-valuenow="0" data-knob><span data-ph-t>Aug 2024</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" data-panel aria-live="polite">
+      {roles.map((r) => (
+        <article class="wc" data-card={r.id} hidden>
+          <p class="mono wc-when"><span>{r.when}</span>{r.place && <span class="muted"> · {r.place}</span>}{r.badge && <b>{r.badge}</b>}</p>
+          <h3 class="wc-t">{r.title}</h3>
+          <p class="wc-org">{r.org}</p>
+          {r.stat && <p class="wc-stat"><span class="display" data-n={r.stat.n}>{r.stat.n.toLocaleString('en-US')}</span><span class="display suf">{r.stat.suffix}</span><span class="wc-sl">{r.stat.label}</span></p>}
+          <ul>{r.points.map((p) => <li>{p}</li>)}</ul>
+        </article>
+      ))}
+      {ongoing.map((o) => (
+            <article class="wc" data-card={o.id} data-now hidden>
+              <p class="mono wc-when"><span>Present</span></p>
+              <h3 class="wc-t">{o.title}</h3>
+              <p class="wc-org">{o.org}{o.note && <span class="muted"> · {o.note}</span>}</p>
+              {o.stat && <p class="wc-stat"><span class="display" data-n={o.stat.n}>{o.stat.n}</span><span class="display suf">{o.stat.suffix}</span><span class="wc-sl">{o.stat.label}</span></p>}
+              <ul>{o.points.map((p) => <li>{p}</li>)}</ul>
+            </article>
+      ))}
+    </div>
+
+    <div class="extra">
+      <div class="kit">
+        {Object.entries(skills).map(([k, v]) => (
+          <div><h3 class="mono muted">{k}</h3><ul class="chips">{v.map((s) => <li>{s}</li>)}</ul></div>
+        ))}
+        <ul class="links">
+          {links.map((l) => <li><a class="mono" href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined} rel="noopener">{l.label} <span aria-hidden="true">↗</span></a></li>)}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .work { --lab: 8.5rem; }
+  .tl { position: relative; margin-top: clamp(2.5rem, 5vw, 4rem); padding: 2.4rem 0 1rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); touch-action: pan-y; user-select: none; }
+  .tl-years { position: absolute; top: .7rem; left: var(--lab); right: 0; height: 1rem; }
+  .tl-years span { position: absolute; translate: -50% 0; font-family: var(--mono); font-size: .7rem; letter-spacing: .06em; color: var(--fog); }
+  .tl-years span::after { content: ''; position: absolute; left: 50%; top: 1.4rem; width: 1px; height: 100vh; max-height: 15rem; background: var(--line); }
+  .lane { display: grid; grid-template-columns: var(--lab) 1fr; align-items: start; padding-block: .55rem; }
+  .lane + .lane { border-top: 1px dashed var(--line); }
+  .lane-n { color: var(--fog); padding-top: .55rem; }
+  .track { position: relative; height: calc(var(--rows) * 2.6rem); }
+  .bar { position: absolute; top: calc(var(--row) * 2.6rem + .2rem); height: 2.2rem; display: flex; align-items: center; gap: .4rem; padding: 0 .7rem; min-width: 10px;
+    border: 1px solid rgb(239 232 220 / .28); border-radius: 3px; background: var(--ink-2); color: var(--paper); font: 500 .82rem/1 var(--sans); white-space: nowrap; overflow: hidden; cursor: pointer;
+    transform-origin: 0 50%; transition: background 260ms ease, color 260ms ease, border-color 260ms ease, opacity 300ms ease; }
+  .bar span { overflow: hidden; text-overflow: ellipsis; }
+  .bar.one { justify-content: center; padding: 0; min-width: 1.6rem; }
+  .bar i { font-style: normal; color: var(--safelight); font-size: .75rem; }
+  .bar:hover { border-color: var(--safelight); }
+  .bar:focus-visible { outline: 2px solid var(--safelight); outline-offset: 2px; }
+  .bar.on { background: var(--safelight); border-color: var(--safelight); color: var(--ink); box-shadow: 0 0 28px -4px rgb(255 90 31 / .55); }
+  .bar.on i { color: var(--ink); }
+  .bar[data-bar="purdue"].on { background: var(--paper); border-color: var(--paper); box-shadow: none; }
+  .tl-area { position: absolute; top: 0; bottom: 0; left: var(--lab); right: 0; pointer-events: none; }
+  .future { position: absolute; top: 2rem; bottom: 0; right: 0; background: repeating-linear-gradient(-45deg, rgb(239 232 220 / .045) 0 6px, transparent 6px 12px); border-left: 1px dashed rgb(239 232 220 / .3); }
+  .future span { position: absolute; right: .4rem; bottom: .3rem; color: var(--fog); font-size: .62rem; }
+  .ph { position: absolute; top: 0; bottom: 0; left: 0; width: 0; will-change: transform; }
+  .ph-line { position: absolute; top: 1.9rem; bottom: 0; left: -1px; width: 2px; background: var(--safelight); box-shadow: 0 0 14px rgb(255 90 31 / .7); }
+  .ph-knob { position: absolute; top: .15rem; left: 0; translate: -50% 0; padding: .32rem .6rem; border-radius: 3px; background: var(--safelight); color: var(--ink); white-space: nowrap; font-weight: 600; cursor: grab; pointer-events: auto; touch-action: none; }
+  .ph-knob:active { cursor: grabbing; }
+  .ph-knob:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+  .tl.drag { cursor: grabbing; }
+
+  .panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; margin-top: 1.6rem; min-height: 16rem; align-items: start; }
+  .wc { border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.3rem 1.4rem 1.2rem; background: linear-gradient(var(--ink-2), var(--ink)); display: grid; gap: .55rem; }
+  .wc:not(.static) { animation: wcIn 520ms var(--ease-out) both; animation-delay: calc(var(--k, 0) * 70ms); }
+  @keyframes wcIn { from { opacity: 0; translate: 0 14px; } }
+  .wc-when { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; color: var(--paper); }
+  .wc-when b { margin-left: auto; color: var(--ink); background: var(--safelight); padding: .2rem .45rem; border-radius: 2px; font-weight: 600; }
+  .wc-t { font-family: var(--serif); font-weight: 400; font-size: clamp(1.6rem, 2.4vw, 2.1rem); line-height: 1; margin: .2rem 0 0; }
+  .wc-org { margin: 0; color: var(--fog); }
+  .wc-stat { margin: .4rem 0 .2rem; display: flex; align-items: baseline; flex-wrap: wrap; column-gap: .1rem; row-gap: .2rem; }
+  .wc-stat .display { font-size: clamp(2.6rem, 4.4vw, 3.6rem); line-height: .9; color: var(--safelight); font-variant-numeric: tabular-nums; }
+  .wc-sl { flex-basis: 100%; color: var(--fog); font-size: .88rem; }
+  .wc ul { margin: .3rem 0 0; padding: 0; list-style: none; display: grid; gap: .5rem; font-size: .93rem; line-height: 1.45; color: rgb(239 232 220 / .85); }
+  .wc li { padding-left: 1.1rem; position: relative; }
+  .wc li::before { content: ''; position: absolute; left: 0; top: .62em; width: .5rem; height: 1px; background: var(--safelight); }
+
+  .extra { margin-top: clamp(2.5rem, 5vw, 4rem); }
+  .kit { display: grid; grid-template-columns: 1fr 1fr auto; gap: 1.6rem clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
+  .links { align-self: end; }
+  .chips { list-style: none; padding: 0; margin: .8rem 0 0; display: flex; flex-wrap: wrap; gap: .45rem; }
+  .chips li { border: 1px solid var(--line); border-radius: 3px; padding: .38rem .6rem; font-size: .85rem; }
+  .links { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; }
+  .links a { color: var(--paper); text-decoration: none; border-bottom: 1px solid var(--safelight); padding-bottom: .2rem; }
+  .links a:hover { color: var(--safelight); }
+
+  @media (max-width: 820px) {
+    .work { --lab: 0rem; }
+    .lane { grid-template-columns: 1fr; }
+    .lane-n { padding: 0 0 .35rem; font-size: .62rem; }
+    .bar { padding: 0 .4rem; font-size: .7rem; }
+    .bar.thin span { display: none; }
+    .future span { display: none; }
+    .tl-years span::after { max-height: 20rem; }
+    .kit { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  import { gsap, reduced } from '../scripts/motion';
+
+  const root = document.querySelector<HTMLElement>('[data-work]');
+  if (root) {
+    const tl = root.querySelector<HTMLElement>('[data-tl]')!;
+    const area = root.querySelector<HTMLElement>('[data-area]')!;
+    const ph = root.querySelector<HTMLElement>('[data-ph]')!;
+    const knob = root.querySelector<HTMLElement>('[data-knob]')!;
+    const label = root.querySelector<HTMLElement>('[data-ph-t]')!;
+    const future = root.querySelector<HTMLElement>('[data-future]')!;
+    const bars = Array.from(root.querySelectorAll<HTMLElement>('[data-bar]'));
+    const nowIds = Array.from(root.querySelectorAll<HTMLElement>('[data-now]')).map((c) => c.dataset.card!);
+    const cards = new Map(Array.from(root.querySelectorAll<HTMLElement>('[data-card]')).map((c) => [c.dataset.card!, c]));
+    const SPAN = Number(tl.dataset.span);
+    const [sy, sm] = tl.dataset.start!.split('-').map(Number);
+    const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const nameOf = (m: number) => { const t = sy * 12 + (sm - 1) + m; return `${MON[t % 12]} ${Math.floor(t / 12)}`; };
+    const d = new Date();
+    const TODAY = Math.max(0, Math.min(SPAN - 1, (d.getFullYear() * 12 + d.getMonth()) - (sy * 12 + sm - 1)));
+    future.style.left = `${((TODAY + 1) / SPAN) * 100}%`;
+
+    const state = { v: TODAY };
+    let month = -1;
+    const fmt = new Intl.NumberFormat('en-US');
+
+    function render() {
+      ph.style.transform = `translateX(${((state.v + 0.5) / SPAN) * area.clientWidth}px)`;
+      const m = Math.round(state.v);
+      if (m === month) return;
+      month = m;
+      label.textContent = nameOf(m);
+      knob.setAttribute('aria-valuenow', String(m));
+      knob.setAttribute('aria-valuetext', nameOf(m));
+      const on = bars.filter((b) => m >= Number(b.dataset.a) && m < Number(b.dataset.b)).map((b) => b.dataset.bar!);
+      bars.forEach((b) => b.classList.toggle('on', on.includes(b.dataset.bar!)));
+      // school is always on; show its card only when nothing else is
+      const show = on.length > 1 ? on.filter((id) => id !== 'purdue') : on;
+      // leadership has no start date on the resume, so it shows at the present only
+      if (m >= TODAY) { nowIds.forEach((id) => show.push(id)); if (show.length > 1) show.splice(show.indexOf('purdue'), show.includes('purdue') ? 1 : 0); }
+      let k = 0;
+      cards.forEach((c, id) => {
+        const vis = show.includes(id);
+        if (vis && c.hidden) {
+          c.hidden = false;
+          c.style.setProperty('--k', String(k++));
+          c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
+          const n = c.querySelector<HTMLElement>('[data-n]');
+          if (n && !reduced) { const end = Number(n.dataset.n), o = { x: 0 }; gsap.to(o, { x: end, duration: 1.1, ease: 'expo.out', onUpdate: () => (n.textContent = fmt.format(Math.round(o.x))) }); }
+        } else if (!vis) c.hidden = true;
+      });
+    }
+
+    const toMonth = (x: number) => { const r = area.getBoundingClientRect(); return Math.max(0, Math.min(SPAN - 1, ((x - r.left) / r.width) * SPAN - 0.5)); };
+    const go = (v: number, dur = 0.5) => { gsap.killTweensOf(state); if (reduced || dur === 0) { state.v = v; render(); } else gsap.to(state, { v, duration: dur, ease: 'power3.out', onUpdate: render }); };
+
+    // drag anywhere on the timeline to move the playhead
+    let dragging = false, moved = false;
+    tl.addEventListener('pointerdown', (e) => {
+      if ((e.target as HTMLElement).closest('[data-bar]') && e.pointerType !== 'mouse') return; // let taps hit bars
+      dragging = true; moved = false; tl.classList.add('drag');
+      tl.setPointerCapture(e.pointerId);
+      gsap.killTweensOf(state); state.v = toMonth(e.clientX); render();
+    });
+    tl.addEventListener('pointermove', (e) => { if (!dragging) return; moved = true; state.v = toMonth(e.clientX); render(); });
+    const end = () => { if (!dragging) return; dragging = false; tl.classList.remove('drag'); go(Math.round(state.v), 0.3); };
+    tl.addEventListener('pointerup', end);
+    tl.addEventListener('pointercancel', end);
+
+    bars.forEach((b) => b.addEventListener('click', () => {
+      if (moved) return;
+      const a = Number(b.dataset.a), z = Number(b.dataset.b) - 1;
+      go(b.dataset.bar === 'purdue' ? TODAY : Math.min(z, Math.max(a, Math.floor((a + z) / 2))), 0.6);
+    }));
+
+    knob.addEventListener('keydown', (e) => {
+      const m = Math.round(state.v);
+      const to = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? m + 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? m - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? SPAN - 1 : e.key === 'PageUp' ? m + 12 : e.key === 'PageDown' ? m - 12 : null;
+      if (to === null) return;
+      e.preventDefault();
+      go(Math.max(0, Math.min(SPAN - 1, to)), 0.25);
+    });
+
+    addEventListener('resize', () => { month = -1; render(); });
+
+    // first time it comes into view: bars print in, and the playhead runs from the start to today
+    if (reduced) render();
+    else {
+      state.v = 0; render();
+      gsap.set(bars, { scaleX: 0 });
+      const io = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        gsap.to(bars, { scaleX: 1, duration: 0.9, ease: 'power3.out', stagger: 0.07 });
+        gsap.to(state, { v: TODAY, duration: 2.6, delay: 0.4, ease: 'power2.inOut', onUpdate: render });
+      }, { threshold: 0.35 });
+      io.observe(tl);
+    }
+  }
+</script>
