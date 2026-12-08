@@ -79,13 +79,7 @@ export const roles: Role[] = [
       'Implemented the ingestion step that feeds the similarity search',
     ],
   },
-  {
-    id: 'oe', lane: 'projects', row: 0,
-    title: 'Deposit Reconciliation', org: 'Office Evolution Tysons',
-    start: '2026-06', end: '2026-08', when: 'Summer 2026',
-    stat: { n: 487, label: 'unique transactions, from 67 Excel reports' },
-    points: ['Combined 67 Excel deposit reports into one Python / pandas dataset'],
-  },
+
 ];
 
 // ongoing, no start date on the resume, so they sit beside the timeline rather than on it
@@ -113,5 +107,4 @@ export const skills = {
 export const links = [
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/dhruti-sirigibathina' },
   { label: 'GitHub', href: 'https://github.com/dhrutisiri' },
-  { label: 'Résumé (PDF)', href: '/dhruti-sirigibathina-resume.pdf' },
 ];
