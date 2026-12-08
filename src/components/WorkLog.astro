@@ -88,24 +88,30 @@ const short: Record<string, string> = { purdue: 'Purdue University', ragaai: 'Ra
   .tl { position: relative; margin-top: clamp(2.5rem, 5vw, 4rem); padding: 2.4rem 0 1rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); touch-action: pan-y; user-select: none; }
   .tl-years { position: absolute; top: .7rem; left: var(--lab); right: 0; height: 1rem; }
   .tl-years span { position: absolute; translate: -50% 0; font-family: var(--mono); font-size: .7rem; letter-spacing: .06em; color: var(--fog); }
-  .tl-years span::after { content: ''; position: absolute; left: 50%; top: 1.4rem; width: 1px; height: 100vh; max-height: 15rem; background: var(--line); }
+  .tl-years span::after { content: ''; position: absolute; left: 50%; top: 1.4rem; width: 1px; height: 100vh; max-height: 15rem; background: rgb(239 232 220 / .07); }
   .lane { display: grid; grid-template-columns: var(--lab) 1fr; align-items: start; padding-block: .55rem; }
-  .lane + .lane { border-top: 1px dashed var(--line); }
+  .lane + .lane { border-top: 1px dashed rgb(239 232 220 / .08); }
   .lane-n { color: var(--fog); padding-top: .55rem; }
   .track { position: relative; height: calc(var(--rows) * 2.6rem); }
-  .bar { position: absolute; top: calc(var(--row) * 2.6rem + .2rem); height: 2.2rem; display: flex; align-items: center; gap: .4rem; padding: 0 .7rem; min-width: 10px;
-    border: 1px solid rgb(239 232 220 / .28); border-radius: 3px; background: var(--ink-2); color: var(--paper); font: 500 .82rem/1 var(--sans); white-space: nowrap; overflow: hidden; cursor: pointer;
-    transform-origin: 0 50%; transition: background 260ms ease, color 260ms ease, border-color 260ms ease, opacity 300ms ease; }
+  /* bars: a tinted fill and a bright leading edge, so they read at a glance without heavy boxes */
+  .bar { position: absolute; top: calc(var(--row) * 2.6rem + .3rem); height: 2rem; display: flex; align-items: center; gap: .4rem; padding: 0 .65rem 0 .75rem; min-width: 10px;
+    border: 0; border-radius: 2px; background: linear-gradient(90deg, rgb(255 90 31 / .26), rgb(255 90 31 / .12)); box-shadow: inset 3px 0 0 var(--safelight), inset 0 0 0 1px rgb(255 90 31 / .32);
+    color: var(--paper); font: 550 .8rem/1 var(--sans); letter-spacing: -.005em; white-space: nowrap; overflow: hidden; cursor: pointer;
+    transform-origin: 0 50%; transition: background 260ms ease, color 260ms ease, box-shadow 260ms ease, filter 260ms ease; }
   .bar span { overflow: hidden; text-overflow: ellipsis; }
   .bar.one { justify-content: center; padding: 0; min-width: 1.6rem; }
+  .bar.one span { display: none; }
   .bar i { font-style: normal; color: var(--safelight); font-size: .75rem; }
-  .bar:hover { border-color: var(--safelight); }
+  .bar:hover { background: linear-gradient(90deg, rgb(255 90 31 / .4), rgb(255 90 31 / .22)); }
   .bar:focus-visible { outline: 2px solid var(--safelight); outline-offset: 2px; }
-  .bar.on { background: var(--safelight); border-color: var(--safelight); color: var(--ink); box-shadow: 0 0 28px -4px rgb(255 90 31 / .55); }
+  .bar.on { background: var(--safelight); color: var(--ink); box-shadow: 0 0 0 1px var(--safelight), 0 6px 26px -6px rgb(255 90 31 / .7); }
   .bar.on i { color: var(--ink); }
-  .bar[data-bar="purdue"].on { background: var(--paper); border-color: var(--paper); box-shadow: none; }
+  /* school is a slim rail, not a slab: it's always on, so it stays quiet */
+  .bar[data-bar="purdue"] { height: .45rem; top: 1.15rem; padding: 0; background: rgb(239 232 220 / .5); box-shadow: none; overflow: visible; }
+  .bar[data-bar="purdue"] span { position: absolute; left: 0; bottom: .8rem; font-size: .74rem; color: var(--paper); overflow: visible; }
+  .bar[data-bar="purdue"].on { background: linear-gradient(90deg, rgb(239 232 220 / .85), rgb(239 232 220 / .5)); box-shadow: none; }
   .tl-area { position: absolute; top: 0; bottom: 0; left: var(--lab); right: 0; pointer-events: none; }
-  .future { position: absolute; top: 2rem; bottom: 0; right: 0; background: repeating-linear-gradient(-45deg, rgb(239 232 220 / .045) 0 6px, transparent 6px 12px); border-left: 1px dashed rgb(239 232 220 / .3); }
+  .future { position: absolute; top: 2rem; bottom: 0; right: 0; background: repeating-linear-gradient(-45deg, rgb(239 232 220 / .03) 0 6px, transparent 6px 12px); border-left: 1px dashed rgb(239 232 220 / .3); }
   .future span { position: absolute; right: .4rem; bottom: .3rem; color: var(--fog); font-size: .62rem; }
   .ph { position: absolute; top: 0; bottom: 0; left: 0; width: 0; will-change: transform; }
   .ph-line { position: absolute; top: 1.9rem; bottom: 0; left: -1px; width: 2px; background: var(--safelight); box-shadow: 0 0 14px rgb(255 90 31 / .7); }
@@ -142,7 +148,7 @@ const short: Record<string, string> = { purdue: 'Purdue University', ragaai: 'Ra
     .work { --lab: 0rem; }
     .lane { grid-template-columns: 1fr; }
     .lane-n { padding: 0 0 .35rem; font-size: .62rem; }
-    .bar { padding: 0 .4rem; font-size: .7rem; }
+    .bar { padding: 0 .35rem 0 .5rem; font-size: .68rem; }
     .bar.thin span { display: none; }
     .future span { display: none; }
     .tl-years span::after { max-height: 20rem; }
