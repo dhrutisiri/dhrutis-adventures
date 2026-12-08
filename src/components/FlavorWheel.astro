@@ -19,7 +19,7 @@ const mid = (i: number, rr: number) => {
   {wheel.map((w, i) => (
     <g>
       <path d={arc(i, R, r0)} fill={hit.has(w.name) ? w.color : 'none'} stroke="currentColor" stroke-width="0.6" opacity={hit.has(w.name) ? 1 : 0.5} />
-      <text x={mid(i, (R + r0) / 2).x} y={mid(i, (R + r0) / 2).y + 3} text-anchor="middle" font-size="8.5" font-family="Libre Franklin, Arial, sans-serif" fill={hit.has(w.name) ? '#21170f' : 'currentColor'} opacity={hit.has(w.name) ? 1 : 0.6}>{w.name}</text>
+      <text x={mid(i, (R + r0) / 2).x} y={mid(i, (R + r0) / 2).y + 3} text-anchor="middle" font-size="8.5" font-family="Alegreya Sans, Arial, sans-serif" fill={hit.has(w.name) ? '#21170f' : 'currentColor'} opacity={hit.has(w.name) ? 1 : 0.6}>{w.name}</text>
     </g>
   ))}
 </svg>

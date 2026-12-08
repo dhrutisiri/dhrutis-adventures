@@ -6,6 +6,9 @@
     "preview": "astro preview"
   },
   "dependencies": {
+    "@fontsource/alegreya": "^5.3.1",
+    "@fontsource/alegreya-sans": "^5.3.1",
+    "@fontsource/almendra": "^5.3.1",
     "@fontsource/homemade-apple": "^5.3.1",
     "@fontsource/im-fell-english": "^5.3.1",
     "@fontsource/libre-caslon-display": "^5.3.1",

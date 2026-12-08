@@ -15,6 +15,7 @@ const fs = `min(10rem, ${(86 / (title.length * 0.7)).toFixed(2)}vw)`;
 ---
 <header class:list={['page-hero', { short }]} style={`--fs:${fs}`}>
   <img class="photo" src={`${image.src}-1600.webp`} srcset={`${image.src}-800.webp 800w, ${image.src}-1600.webp 1600w`} sizes="100vw" alt={image.alt} style={image.pos ? `object-position:${image.pos}` : undefined} fetchpriority="high" />
+  <div class="glow" aria-hidden="true"></div>
   <div class="grade" aria-hidden="true"></div>
   <div class="copy">
     <h1>
@@ -26,6 +27,18 @@ const fs = `min(10rem, ${(86 / (title.length * 0.7)).toFixed(2)}vw)`;
   </div>
   {where && <p class="where">{where}</p>}
 </header>
+
+<script>
+  // the photo drifts slower than the page
+  const ph = document.querySelector<HTMLElement>('.page-hero');
+  if (ph && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let t = false;
+    addEventListener('scroll', () => {
+      if (t) return; t = true;
+      requestAnimationFrame(() => { ph.style.setProperty('--y', String(Math.min(scrollY, ph.offsetHeight))); t = false; });
+    }, { passive: true });
+  }
+</script>
 
 <style>
   .page-hero {
@@ -40,13 +53,20 @@ const fs = `min(10rem, ${(86 / (title.length * 0.7)).toFixed(2)}vw)`;
     color: #f1eee6;
   }
   .page-hero.short { min-height: max(460px, 64svh); }
-  .photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; filter: saturate(.72) brightness(.78) contrast(1.04); }
+  .photo { position: absolute; inset: -6% 0 0 0; width: 100%; height: 106%; object-fit: cover; z-index: -3; filter: saturate(.9) brightness(.8) contrast(1.04); transform: translate3d(0, calc(var(--y, 0) * .3px), 0); }
+  /* the same golden-hour light as the homepage */
+  .glow {
+    position: absolute; inset: 0; z-index: -2; pointer-events: none; mix-blend-mode: soft-light;
+    background:
+      radial-gradient(ellipse 70% 60% at 25% 15%, rgba(255, 190, 100, .8), transparent 72%),
+      linear-gradient(to bottom, rgba(240, 150, 70, .45), transparent 60%);
+  }
   /* forest grade: green cast, then fall off into the page color */
   .grade {
     position: absolute; inset: 0; z-index: -1;
     background:
-      linear-gradient(to bottom, rgba(22, 29, 25, .45), rgba(22, 29, 25, .05) 35%, rgba(22, 29, 25, .35) 70%, var(--bg)),
-      linear-gradient(rgba(43, 64, 51, .28), rgba(43, 64, 51, .28));
+      linear-gradient(to bottom, rgba(18, 26, 21, .4), rgba(18, 26, 21, 0) 35%, rgba(18, 26, 21, .35) 70%, var(--bg)),
+      linear-gradient(rgba(35, 58, 43, .2), rgba(35, 58, 43, .2));
   }
   .copy { width: min(100% - 2 * var(--gutter), var(--max)); padding: 9rem 0 clamp(3rem, 9vh, 6rem); display: grid; justify-items: center; text-align: center; }
   h1 { display: inline-grid; font-weight: 400; text-shadow: 0 1px 18px rgba(14, 20, 16, .5); }
