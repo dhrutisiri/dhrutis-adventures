@@ -6,9 +6,9 @@ const idx = (m: string) => { const [y, mo] = m.split('-').map(Number); return (y
 const SPAN = idx(timeline.end) + 1;
 const pct = (n: number) => ((n / SPAN) * 100).toFixed(3) + '%';
 const lanes = [
-  { id: 'school', name: 'School', rows: 1 },
   { id: 'work', name: 'Internships', rows: 2 },
   { id: 'projects', name: 'Projects', rows: 2 },
+  { id: 'school', name: 'School', rows: 1 },
 ] as const;
 const years = [2025, 2026, 2027, 2028].map((y) => ({ y, at: pct((y - 2024) * 12 - 7) }));
 const short: Record<string, string> = { purdue: 'Purdue University', ragaai: 'RagaAI', datamine: 'Data Mine × Knudsen', isb: 'ISB', bellementis: 'Bellementis', scrollmark: 'Scrollmark', oe: 'OE Tysons' };
@@ -25,13 +25,13 @@ const short: Record<string, string> = { purdue: 'Purdue University', ragaai: 'Ra
         {years.map((y) => <span style={`left:${y.at}`}>{y.y}</span>)}
       </div>
       {lanes.map((l) => (
-        <div class="lane" style={`--rows:${l.rows}`}>
+        <div class={`lane lane-${l.id}`} style={`--rows:${l.rows}`}>
           <span class="lane-n mono">{l.name}</span>
           <div class="track">
             {roles.filter((r) => r.lane === l.id).map((r) => {
               const a = idx(r.start), b = idx(r.end) + 1;
               return (
-                <button class:list={['bar', { thin: b - a <= 4, one: b - a === 1 }]} type="button" data-bar={r.id} data-a={a} data-b={b}
+                <button class:list={['bar', { thin: b - a <= 4, one: b - a === 1 }]} type="button" data-bar={r.id} data-lane={r.lane} data-a={a} data-b={b}
                   style={`left:${pct(a)};width:${pct(b - a)};--row:${r.row}`} aria-label={`${r.title}, ${r.org}, ${r.when}`}>
                   <span>{short[r.id] ?? r.org}</span>{r.badge && <i aria-hidden="true">★</i>}
                 </button>
@@ -59,18 +59,17 @@ const short: Record<string, string> = { purdue: 'Purdue University', ragaai: 'Ra
           <ul>{r.points.map((p) => <li>{p}</li>)}</ul>
         </article>
       ))}
-      {ongoing.map((o) => (
-            <article class="wc" data-card={o.id} data-now hidden>
-              <p class="mono wc-when"><span>Present</span></p>
-              <h3 class="wc-t">{o.title}</h3>
-              <p class="wc-org">{o.org}{o.note && <span class="muted"> · {o.note}</span>}</p>
-              {o.stat && <p class="wc-stat"><span class="display" data-n={o.stat.n}>{o.stat.n}</span><span class="display suf">{o.stat.suffix}</span><span class="wc-sl">{o.stat.label}</span></p>}
-              <ul>{o.points.map((p) => <li>{p}</li>)}</ul>
-            </article>
-      ))}
     </div>
 
     <div class="extra">
+      <div class="also">
+        <h3 class="mono muted">Also, right now</h3>
+        <ul>
+          {ongoing.map((o) => (
+            <li><b>{o.title}</b>, {o.org}{o.stat && <span class="muted"> · {o.stat.n}{o.stat.suffix} {o.stat.label}</span>}</li>
+          ))}
+        </ul>
+      </div>
       <div class="kit">
         {Object.entries(skills).map(([k, v]) => (
           <div><h3 class="mono muted">{k}</h3><ul class="chips">{v.map((s) => <li>{s}</li>)}</ul></div>
@@ -89,7 +88,7 @@ const short: Record<string, string> = { purdue: 'Purdue University', ragaai: 'Ra
   .tl-years { position: absolute; top: .7rem; left: var(--lab); right: 0; height: 1rem; }
   .tl-years span { position: absolute; translate: -50% 0; font-family: var(--mono); font-size: .7rem; letter-spacing: .06em; color: var(--fog); }
   .tl-years span::after { content: ''; position: absolute; left: 50%; top: 1.4rem; width: 1px; height: 100vh; max-height: 15rem; background: rgb(239 232 220 / .07); }
-  .lane { display: grid; grid-template-columns: var(--lab) 1fr; align-items: start; padding-block: .55rem; }
+  .lane { position: relative; z-index: 2; display: grid; grid-template-columns: var(--lab) 1fr; align-items: start; padding-block: .55rem; }
   .lane + .lane { border-top: 1px dashed rgb(239 232 220 / .08); }
   .lane-n { color: var(--fog); padding-top: .55rem; }
   .track { position: relative; height: calc(var(--rows) * 2.6rem); }
@@ -106,11 +105,17 @@ const short: Record<string, string> = { purdue: 'Purdue University', ragaai: 'Ra
   .bar:focus-visible { outline: 2px solid var(--safelight); outline-offset: 2px; }
   .bar.on { background: var(--safelight); color: var(--ink); box-shadow: 0 0 0 1px var(--safelight), 0 6px 26px -6px rgb(255 90 31 / .7); }
   .bar.on i { color: var(--ink); }
+  /* internships lead; projects are outlined so they sit one step back */
+  .lane-work .bar { height: 2.2rem; top: calc(var(--row) * 2.6rem + .2rem); font-size: .84rem; }
+  .bar[data-lane="projects"] { background: transparent; box-shadow: inset 0 0 0 1px rgb(255 90 31 / .45); color: rgb(239 232 220 / .85); }
+  .bar[data-lane="projects"]:hover { background: rgb(255 90 31 / .12); }
+  .bar[data-lane="projects"].on { background: rgb(255 90 31 / .85); color: var(--ink); box-shadow: 0 0 0 1px var(--safelight); }
+  .lane-work .lane-n { color: var(--paper); }
   /* school is a slim rail, not a slab: it's always on, so it stays quiet */
   .bar[data-bar="purdue"] { height: .45rem; top: 1.15rem; padding: 0; background: rgb(239 232 220 / .5); box-shadow: none; overflow: visible; }
   .bar[data-bar="purdue"] span { position: absolute; left: 0; bottom: .8rem; font-size: .74rem; color: var(--paper); overflow: visible; }
   .bar[data-bar="purdue"].on { background: linear-gradient(90deg, rgb(239 232 220 / .85), rgb(239 232 220 / .5)); box-shadow: none; }
-  .tl-area { position: absolute; top: 0; bottom: 0; left: var(--lab); right: 0; pointer-events: none; }
+  .tl-area { z-index: 1; position: absolute; top: 0; bottom: 0; left: var(--lab); right: 0; pointer-events: none; }
   .future { position: absolute; top: 2rem; bottom: 0; right: 0; background: repeating-linear-gradient(-45deg, rgb(239 232 220 / .03) 0 6px, transparent 6px 12px); border-left: 1px dashed rgb(239 232 220 / .3); }
   .future span { position: absolute; right: .4rem; bottom: .3rem; color: var(--fog); font-size: .62rem; }
   .ph { position: absolute; top: 0; bottom: 0; left: 0; width: 0; will-change: transform; }
@@ -135,7 +140,9 @@ const short: Record<string, string> = { purdue: 'Purdue University', ragaai: 'Ra
   .wc li { padding-left: 1.1rem; position: relative; }
   .wc li::before { content: ''; position: absolute; left: 0; top: .62em; width: .5rem; height: 1px; background: var(--safelight); }
 
-  .extra { margin-top: clamp(2.5rem, 5vw, 4rem); }
+  .extra { margin-top: clamp(2.5rem, 5vw, 4rem); display: grid; gap: 2.2rem; }
+  .also ul { list-style: none; margin: .8rem 0 0; padding: 0; display: grid; gap: .45rem; font-size: .98rem; }
+  .also b { font-weight: 550; }
   .kit { display: grid; grid-template-columns: 1fr 1fr auto; gap: 1.6rem clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
   .links { align-self: end; }
   .chips { list-style: none; padding: 0; margin: .8rem 0 0; display: flex; flex-wrap: wrap; gap: .45rem; }
@@ -168,7 +175,6 @@ const short: Record<string, string> = { purdue: 'Purdue University', ragaai: 'Ra
     const label = root.querySelector<HTMLElement>('[data-ph-t]')!;
     const future = root.querySelector<HTMLElement>('[data-future]')!;
     const bars = Array.from(root.querySelectorAll<HTMLElement>('[data-bar]'));
-    const nowIds = Array.from(root.querySelectorAll<HTMLElement>('[data-now]')).map((c) => c.dataset.card!);
     const cards = new Map(Array.from(root.querySelectorAll<HTMLElement>('[data-card]')).map((c) => [c.dataset.card!, c]));
     const SPAN = Number(tl.dataset.span);
     const [sy, sm] = tl.dataset.start!.split('-').map(Number);
@@ -177,8 +183,11 @@ const short: Record<string, string> = { purdue: 'Purdue University', ragaai: 'Ra
     const d = new Date();
     const TODAY = Math.max(0, Math.min(SPAN - 1, (d.getFullYear() * 12 + d.getMonth()) - (sy * 12 + sm - 1)));
     future.style.left = `${((TODAY + 1) / SPAN) * 100}%`;
+    // where the playhead comes to rest: the start of the most recent internship
+    const work = bars.filter((b) => b.dataset.lane === 'work' && Number(b.dataset.a) <= TODAY);
+    const LAND = work.length ? Math.min(Math.max(...work.map((b) => Number(b.dataset.a))) + 1, TODAY) : TODAY;
 
-    const state = { v: TODAY };
+    const state = { v: LAND };
     let month = -1;
     const fmt = new Intl.NumberFormat('en-US');
 
@@ -195,7 +204,6 @@ const short: Record<string, string> = { purdue: 'Purdue University', ragaai: 'Ra
       // school is always on; show its card only when nothing else is
       const show = on.length > 1 ? on.filter((id) => id !== 'purdue') : on;
       // leadership has no start date on the resume, so it shows at the present only
-      if (m >= TODAY) { nowIds.forEach((id) => show.push(id)); if (show.length > 1) show.splice(show.indexOf('purdue'), show.includes('purdue') ? 1 : 0); }
       let k = 0;
       cards.forEach((c, id) => {
         const vis = show.includes(id);
@@ -250,7 +258,7 @@ const short: Record<string, string> = { purdue: 'Purdue University', ragaai: 'Ra
         if (!e.isIntersecting) return;
         io.disconnect();
         gsap.to(bars, { scaleX: 1, duration: 0.9, ease: 'power3.out', stagger: 0.07 });
-        gsap.to(state, { v: TODAY, duration: 2.6, delay: 0.4, ease: 'power2.inOut', onUpdate: render });
+        gsap.to(state, { v: LAND, duration: 2.4, delay: 0.4, ease: 'power2.inOut', onUpdate: render });
       }, { threshold: 0.35 });
       io.observe(tl);
     }
