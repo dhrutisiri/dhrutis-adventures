@@ -308,7 +308,7 @@ const rolls = logged.map((t) => {
   .palette li { flex: 1; transition: flex 500ms var(--ease-out); }
   .palette button { width: 100%; height: 100%; background: var(--c); display: flex; align-items: end; justify-content: center; padding-bottom: .5rem; transform: scaleY(0); transform-origin: bottom; transition: transform 900ms var(--ease-out) calc(var(--i) * 60ms); }
   .palette.in button { transform: none; }
-  .palette button span { font-size: .58rem; color: var(--paper); mix-blend-mode: difference; opacity: 0; transition: opacity 200ms ease; }
+  .palette button span { font-size: 0.81rem; color: var(--paper); mix-blend-mode: difference; opacity: 0; transition: opacity 200ms ease; }
   @media (hover: hover) { .palette li:hover { flex: 2.6; } .palette li:hover span { opacity: 1; } }
   .palette button:focus-visible span { opacity: 1; }
   @media (max-width: 900px) { .stub-row { grid-template-columns: 1fr; } .stub { grid-auto-flow: row; grid-template-columns: 1fr 1fr; } .stub::before { display: none; } }
@@ -328,7 +328,7 @@ const rolls = logged.map((t) => {
   .leg.boat { stroke: #7fc4d8; }
   .map.drawn .leg { animation: draw 1400ms var(--ease-in-out) forwards; animation-delay: calc(var(--i) * 380ms); }
   .pin circle { fill: var(--ink); stroke: var(--safelight); stroke-width: 2; transition: fill 250ms ease, r 250ms var(--ease-out); }
-  .pin .pn { fill: var(--paper); font-family: var(--mono); font-size: 12px; text-anchor: middle; pointer-events: none; }
+  .pin .pn { fill: var(--paper); font-family: var(--mono); font-style: italic; font-size: 15px; text-anchor: middle; pointer-events: none; }
   .pin .pl { fill: var(--paper); font-family: var(--sans); font-size: 17px; paint-order: stroke; stroke: #0d0c0b; stroke-width: 4px; stroke-linejoin: round; }
   .pin .arrow { fill: var(--safelight); }
   .pin.treat rect { fill: #e7b06a; stroke: #0d0c0b; stroke-width: 2; transition: scale 250ms var(--ease-out); transform-box: fill-box; transform-origin: center; }
@@ -338,7 +338,7 @@ const rolls = logged.map((t) => {
   .pin.on circle { fill: var(--safelight); r: 16; }
   .pin.on.treat rect { scale: 1.6; }
   .scale path { stroke: var(--paper); stroke-width: 1.5; fill: none; }
-  .scale text { fill: var(--fog); font-family: var(--mono); font-size: 13px; }
+  .scale text { fill: var(--fog); font-family: var(--mono); font-style: italic; font-size: 16px; }
   .stops { display: grid; align-content: start; }
   .stop { display: grid; grid-template-columns: 2.4rem 1fr auto; gap: 1rem; align-items: baseline; padding: .95rem .4rem; border-bottom: 1px solid var(--line); cursor: default; transition: background 200ms ease, padding 300ms var(--ease-out); }
   .stop .sname { font-family: var(--serif); font-size: 1.5rem; line-height: 1.1; }
@@ -359,7 +359,7 @@ const rolls = logged.map((t) => {
   .hf { flex: none; height: min(58vh, 560px); width: calc(min(58vh, 560px) * var(--r)); display: grid; grid-template-rows: 1fr auto; gap: .6rem; }
   .hb { display: block; width: 100%; height: 100%; }
   .hb :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  .hl { color: #c9a15a; font-size: .66rem; }
+  .hl { color: #c9a15a; font-size: 0.92rem; }
   .hl b { color: var(--safelight); font-weight: 500; }
   .hf.end { width: min(46vw, 520px); display: grid; place-items: center; border: 1px dashed var(--line); border-radius: var(--r); }
   .hf.end .display { font-size: clamp(2.6rem, 5vw, 4.6rem); text-align: center; color: var(--fog); }
@@ -381,7 +381,7 @@ const rolls = logged.map((t) => {
   .blank { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; background: #171411; padding: 1.4rem; border-radius: var(--r); rotate: 2deg; }
   .blank span { aspect-ratio: 3 / 2; border-radius: 2px; background: linear-gradient(100deg, #201c18 30%, #2e2924 50%, #201c18 70%) 0 0 / 300% 100%; animation: shimmer 2.4s linear infinite; animation-delay: calc(var(--i) * 120ms); }
   @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -200% 0; } }
-  .blank p { grid-column: 1 / -1; color: #c9a15a; text-align: center; font-size: .66rem; }
+  .blank p { grid-column: 1 / -1; color: #c9a15a; text-align: center; font-size: 0.92rem; }
   @media (max-width: 900px) { .soon-grid { grid-template-columns: 1fr; } }
 
   .toast { position: fixed; left: 50%; bottom: 1.5rem; z-index: 135; translate: -50% 0; background: var(--paper); color: var(--ink); padding: .7rem 1.1rem; border-radius: 999px; opacity: 0; transform: translateY(12px); transition: opacity 300ms ease, transform 400ms var(--ease-out); pointer-events: none; }

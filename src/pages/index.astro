@@ -369,7 +369,7 @@ const marquee = ['Throne of Glass', 'Kenai Fjords', 'Dog sledding on a glacier',
   .strips { display: grid; gap: clamp(1rem, 2.5vw, 2rem); }
   .strip { background: #171411; color: #c9a15a; padding: .35rem clamp(.5rem, 1.4vw, 1rem); border-radius: 2px; box-shadow: 0 1px 0 rgb(0 0 0 / .1), 0 18px 30px -24px rgb(0 0 0 / .5); }
   .strip:nth-child(2) { rotate: -.4deg; } .strip:nth-child(3) { rotate: .3deg; }
-  .edge { display: flex; justify-content: space-around; font-size: .6rem; letter-spacing: .14em; padding: .25rem 0; opacity: .85; background-image: radial-gradient(circle at 50% 50%, var(--paper) 0 2.6px, transparent 3px); background-size: 18px 100%; background-repeat: repeat-x; background-position: center; color: transparent; position: relative; height: 18px; }
+  .edge { display: flex; justify-content: space-around; font-size: 0.84rem; letter-spacing: .14em; padding: .25rem 0; opacity: .85; background-image: radial-gradient(circle at 50% 50%, var(--paper) 0 2.6px, transparent 3px); background-size: 18px 100%; background-repeat: repeat-x; background-position: center; color: transparent; position: relative; height: 18px; }
   .edge span { color: #c9a15a; background: #171411; padding: 0 .4rem; line-height: 18px; }
   .frames { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(.4rem, 1vw, .8rem); padding: .3rem 0; }
   .cell { position: relative; }
@@ -384,7 +384,7 @@ const marquee = ['Throne of Glass', 'Kenai Fjords', 'Dog sledding on a glacier',
     .shot:hover .frame :global(img) { scale: 1.03; }
     .frames:has(.shot:hover) .shot:not(:hover) .frame :global(img) { filter: grayscale(.8) brightness(.7); }
   }
-  .fno { position: absolute; left: .2rem; bottom: -1.05rem; font-size: .6rem; color: #c9a15a; }
+  .fno { position: absolute; left: .2rem; bottom: -1.05rem; font-size: 0.84rem; color: #c9a15a; }
   @media (max-width: 700px) { .frames { grid-template-columns: repeat(2, 1fr); } .edge span:nth-child(n+3) { display: none; } }
 
   /* ---------- close ---------- */

@@ -20,7 +20,7 @@
 
   --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
   --sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
-  --mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+  --mono: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -81,7 +81,7 @@ html { scrollbar-color: var(--ink-3) var(--ink); scrollbar-width: thin; caret-co
 .display em, .serif-it { font-style: italic; }
 .h2 { font-family: var(--serif); font-size: clamp(2.6rem, 6.4vw, 6rem); line-height: .95; letter-spacing: -0.02em; text-wrap: balance; }
 .h3 { font-family: var(--serif); font-size: clamp(1.7rem, 2.6vw, 2.4rem); line-height: 1.05; }
-.mono { font-family: var(--mono); font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--mono); font-style: italic; font-size: 1.05rem; line-height: 1.2; letter-spacing: 0; }
 .lede { font-size: clamp(1.15rem, 1.6vw, 1.4rem); line-height: 1.5; max-width: 38ch; color: var(--paper); }
 .muted { color: var(--fog); }
 .num { font-variant-numeric: tabular-nums; }
@@ -167,7 +167,7 @@ section { position: relative; }
 .cursor .ring::before { clip-path: polygon(0 0, 30% 0, 30% 1.5px, 1.5px 1.5px, 1.5px 30%, 0 30%, 0 0, 100% 0, 100% 30%, calc(100% - 1.5px) 30%, calc(100% - 1.5px) 1.5px, 70% 1.5px, 70% 0); }
 .cursor .ring::after { clip-path: polygon(0 100%, 0 70%, 1.5px 70%, 1.5px calc(100% - 1.5px), 30% calc(100% - 1.5px), 30% 100%, 70% 100%, 70% calc(100% - 1.5px), calc(100% - 1.5px) calc(100% - 1.5px), calc(100% - 1.5px) 70%, 100% 70%, 100% 100%); }
 .cursor .dot { position: absolute; width: 4px; height: 4px; left: -2px; top: -2px; border-radius: 50%; background: var(--safelight); }
-.cursor .label { position: absolute; left: 0; top: 0; translate: -50% -50%; font-family: var(--mono); font-size: .66rem; letter-spacing: .1em; color: var(--safelight); opacity: 0; transition: opacity 200ms ease; white-space: nowrap; }
+.cursor .label { position: absolute; left: 0; top: 0; translate: -50% -50%; font-family: var(--mono); font-style: italic; font-size: 1rem; color: var(--safelight); opacity: 0; transition: opacity 200ms ease; white-space: nowrap; }
 .cursor.big .ring { width: 92px; height: 92px; left: -46px; top: -46px; }
 .cursor.big .label { opacity: 1; }
 .cursor.big .dot { opacity: 0; }
@@ -222,7 +222,7 @@ section { position: relative; }
 .lb figure { margin: 0; display: grid; gap: .9rem; max-height: 100%; justify-items: center; }
 .lb img { max-height: calc(100dvh - 9rem); width: auto; max-width: 100%; border-radius: var(--r); transform: scale(.96); transition: transform 360ms var(--ease-out); }
 .lb.open img { transform: none; }
-.lb figcaption { font-family: var(--mono); font-size: .72rem; letter-spacing: .06em; color: var(--fog); text-transform: uppercase; text-align: center; }
+.lb figcaption { font-family: var(--mono); font-style: italic; font-size: 1.05rem; color: var(--fog); text-align: center; }
 .lb .lb-btn { position: absolute; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; transition: transform 160ms var(--ease-out), background 200ms ease; }
 .lb .lb-btn:active { transform: scale(.94); }
 @media (hover: hover) { .lb .lb-btn:hover { background: var(--ink-3); } }
