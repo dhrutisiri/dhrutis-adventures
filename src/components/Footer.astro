@@ -1,0 +1,22 @@
+---
+import { site } from '../data/site';
+const links = site.links.filter((l) => l.url);
+const year = new Date().getFullYear();
+---
+<footer class="foot">
+  <div class="wrap">
+    <p class="mono muted">Stories through my lens</p>
+    <a href="/" class="big" data-cursor="Home" aria-label="Back to the cover">Dhruti’s <em>adventures</em></a>
+    <div class="row">
+      <nav aria-label="Footer">
+        <ul>
+          <li><a class="ulink" href="/books">Books</a></li>
+          <li><a class="ulink" href="/travel">Travel</a></li>
+          <li><a class="ulink" href="/coffee">Coffee</a></li>
+          {links.map((l) => <li><a class="ulink" href={l.url} rel="me noopener" target="_blank">{l.label}</a></li>)}
+        </ul>
+      </nav>
+      <p class="mono muted">© {year} Dhruti · West Lafayette, IN · <button class="ulink mono" data-top>Back to top ↑</button></p>
+    </div>
+  </div>
+</footer>

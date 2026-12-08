@@ -1,0 +1,392 @@
+---
+import Base from '../layouts/Base.astro';
+import Img from '../components/Img.astro';
+import Icon from '../components/Icon.astro';
+import Marquee from '../components/Marquee.astro';
+import { bases, cafeDrinks, verdicts, wheel } from '../data/grounds';
+
+const byBase = bases.map((b) => ({ ...b, cafes: cafeDrinks.filter((c) => c.base === b.slug && !c.sample) }));
+
+// flavor wheel geometry
+const R = 200, r0 = 118, cx = 220, cy = 220;
+const seg = 360 / wheel.length;
+const pt = (a: number, rad: number) => [cx + rad * Math.cos(((a - 90) * Math.PI) / 180), cy + rad * Math.sin(((a - 90) * Math.PI) / 180)];
+const arcs = wheel.map((w, i) => {
+  const a0 = i * seg + 0.8, a1 = (i + 1) * seg - 0.8;
+  const [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R), [x2, y2] = pt(a1, r0), [x3, y3] = pt(a0, r0);
+  const [lx, ly] = pt((a0 + a1) / 2, (R + r0) / 2);
+  const d = `M${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} A${r0} ${r0} 0 0 0 ${x3.toFixed(1)} ${y3.toFixed(1)}Z`;
+  return { ...w, d, lx: lx.toFixed(1), ly: ly.toFixed(1), mid: (a0 + a1) / 2 };
+});
+
+const methods = [
+  { key: 'pour', name: 'Pour over', ratio: 16, dose: 15, note: 'Medium-fine, about three minutes.' },
+  { key: 'press', name: 'French press', ratio: 15, dose: 30, note: 'Coarse, four minutes, then press slowly.' },
+  { key: 'cold', name: 'Cold brew', ratio: 8, dose: 60, note: 'Coarse, steep 14 to 18 hours in the fridge.' },
+  { key: 'espresso', name: 'Espresso', ratio: 2, dose: 18, note: 'Fine, 25 to 30 seconds.' },
+];
+---
+<Base page="coffee" title="Coffee" description="The cafés Dhruti keeps going back to in West Lafayette and Northern Virginia, a flavor wheel and a brew calculator.">
+  <section class="chero">
+    <div class="wrap chero-in">
+      <div>
+        <p class="mono muted rise">{cafeDrinks.length} cafés · {bases.length} home bases</p>
+        <h1 class="display title" data-split>The <em>bar</em></h1>
+        <p class="lede rise" style="--d:300ms">The cafés I keep going back to, in West Lafayette and back home in Northern Virginia. Plus a flavor wheel and the brew math, for the days I make it myself.</p>
+      </div>
+      <div class="cup-wrap rise" style="--d:200ms" aria-hidden="true">
+        <svg class="cup" viewBox="0 0 320 320">
+          <g class="steam"><path d="M130 120c-14-18 14-30 0-50s12-34 2-48" /><path d="M160 116c-14-18 14-30 0-50s12-34 2-48" /><path d="M190 120c-14-18 14-30 0-50s12-34 2-48" /></g>
+          <ellipse class="saucer" cx="160" cy="276" rx="120" ry="18" />
+          <path class="body" d="M72 150h176l-14 92a40 40 0 0 1-40 34h-68a40 40 0 0 1-40-34Z" />
+          <path class="handle" d="M246 168h14a26 26 0 0 1 0 52h-22" />
+          <ellipse class="rim" cx="160" cy="150" rx="88" ry="14" />
+          <ellipse class="crema" cx="160" cy="151" rx="76" ry="9" />
+          <path class="art" d="M160 146c-10 0-14 4-14 6s6 4 14 4 14-2 14-4-4-6-14-6Zm0 0v-3" />
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <Marquee items={cafeDrinks.map((c) => c.cafe)} speed={30} />
+
+  <!-- the cafés, by home base -->
+  <section class="sec cafes" aria-labelledby="cafes-h">
+    <div class="wrap">
+      <div class="head-row">
+        <h2 class="h2" id="cafes-h" data-split>Two home <em>bases</em></h2>
+        <div class="tabs" role="tablist" aria-label="Home base" data-tabs>
+          <span class="pill" aria-hidden="true"></span>
+          {byBase.map((b, i) => <button role="tab" id={`tab-${b.slug}`} aria-controls={`panel-${b.slug}`} aria-selected={i === 0 ? 'true' : 'false'} data-tab={b.slug}>{b.name} <span class="mono">{b.cafes.length}</span></button>)}
+        </div>
+      </div>
+      {byBase.map((b, i) => (
+        <div class="receipts" role="tabpanel" id={`panel-${b.slug}`} aria-labelledby={`tab-${b.slug}`} data-panel={b.slug} hidden={i !== 0}>
+          {b.cafes.map((c, k) => (
+            <article class="receipt" style={`--k:${k}`}>
+              <div class="paper-slip">
+                <p class="mono rc-top"><span>No. {String(k + 1).padStart(3, '0')}</span><span>{b.name}</span></p>
+                <h3 class="rc-name">{c.cafe}</h3>
+                {c.area && <p class="mono rc-area">{c.area}</p>}
+                <dl class="rc-lines">
+                  <div><dt>Order</dt><dd>{c.drink ?? 'Not logged yet'}</dd></div>
+                  <div><dt>Verdict</dt><dd>{c.verdict ? verdicts[c.verdict] : 'Pending'}</dd></div>
+                  {c.note && <div class="full"><dt>Note</dt><dd>{c.note}</dd></div>}
+                </dl>
+                <p class="mono rc-foot">Thank you · come again</p>
+                <svg class="rc-code" viewBox="0 0 120 22" aria-hidden="true">{Array.from({ length: 30 }, (_, j) => <rect x={j * 4} width={[1, 2, 1.4, 2.6][(j + k) % 4]} height="22" />)}</svg>
+              </div>
+              {c.mapUrl && <a class="btn rc-map" href={c.mapUrl} target="_blank" rel="noopener">See the area <Icon name="pin" /></a>}
+            </article>
+          ))}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- flavor wheel -->
+  <section class="sec paper wheel-sec" aria-labelledby="wheel-h">
+    <div class="wrap wheel-grid">
+      <div class="wheel-txt">
+        <h2 class="h2" id="wheel-h" data-split>The flavor <em>wheel</em></h2>
+        <p class="muted rise">The top ring of the coffee tasters’ wheel. It’s how I’ll tag the bags I try, so the notes on a bag mean the same thing every time. Pick a slice.</p>
+        <div class="readout" aria-live="polite">
+          <p class="mono muted">Selected</p>
+          <p class="h3" data-w-name>{wheel[1].name}</p>
+          <ul class="notes" data-w-notes>{wheel[1].notes.map((n) => <li class="chip">{n}</li>)}</ul>
+        </div>
+      </div>
+      <div class="wheel-box rise">
+        <svg class="wheel" viewBox="0 0 440 440" data-wheel>
+          <g class="spin" data-spin>
+            {arcs.map((a, i) => (
+              <g class="slice" tabindex="0" role="button" aria-label={`${a.name} flavors`} data-i={i} data-mid={a.mid} style={`--c:${a.color};--i:${i}`}>
+                <path d={a.d} />
+                <text x={a.lx} y={a.ly} transform={`rotate(${a.mid > 90 && a.mid < 270 ? a.mid + 180 : a.mid} ${a.lx} ${a.ly})`}>{a.name}</text>
+              </g>
+            ))}
+          </g>
+          <circle cx="220" cy="220" r="104" class="hub" />
+          <text x="220" y="214" class="hub-t">Coffee</text>
+          <text x="220" y="240" class="hub-s">tasting notes</text>
+          <path d="M220 6 l-9 -0 9 16 9 -16Z" class="needle" />
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- brew calculator -->
+  <section class="sec calc-sec" aria-labelledby="calc-h">
+    <div class="wrap">
+      <div class="head-row">
+        <h2 class="h2" id="calc-h" data-split>Brew <em>math</em></h2>
+        <p class="muted">Pick a method, slide the dose, get the water. Common starting ratios, not rules.</p>
+      </div>
+      <div class="calc" data-calc>
+        <div class="calc-in">
+          <div class="methods" role="radiogroup" aria-label="Brew method">
+            {methods.map((m, i) => (
+              <label class="method">
+                <input type="radio" name="method" value={m.key} data-ratio={m.ratio} data-dose={m.dose} data-note={m.note} checked={i === 0} />
+                <span class="m-name">{m.name}</span><span class="mono muted">1:{m.ratio}</span>
+              </label>
+            ))}
+          </div>
+          <label class="dose">
+            <span class="mono muted">Coffee</span>
+            <span class="dose-row"><output class="display num" data-dose-out>15</output><span class="mono">grams</span></span>
+            <input type="range" min="5" max="100" value="15" step="1" data-dose-in aria-label="Grams of coffee" />
+          </label>
+          <p class="mono muted" data-tip>{methods[0].note}</p>
+        </div>
+        <div class="calc-out">
+          <svg class="carafe" viewBox="0 0 200 260" aria-hidden="true">
+            <defs><clipPath id="jar"><path d="M50 40h100v24c26 18 34 52 34 92 0 52-30 84-84 84S16 208 16 156c0-40 8-74 34-92Z" /></clipPath></defs>
+            <g clip-path="url(#jar)">
+              <rect class="liquid" x="0" y="0" width="200" height="260" data-liquid />
+              <path class="wave" d="M0 10 Q25 0 50 10 T100 10 T150 10 T200 10 T250 10 T300 10 V30 H0Z" data-wave />
+            </g>
+            <path class="glass" d="M50 40h100v24c26 18 34 52 34 92 0 52-30 84-84 84S16 208 16 156c0-40 8-74 34-92Z" />
+            <path class="glass" d="M44 32h112" />
+          </svg>
+          <dl class="res">
+            <div><dt class="mono muted">Water</dt><dd><output class="display num" data-water>240</output> <span class="mono">g</span></dd></div>
+            <div><dt class="mono muted">Roughly</dt><dd><output class="num" data-cups>1</output></dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- coffee on the road -->
+  <section class="sec road" aria-labelledby="road-h">
+    <div class="wrap">
+      <div class="head-row">
+        <h2 class="h2" id="road-h" data-split>Coffee on the <em>road</em></h2>
+        <p class="muted">Not home bases, so they live on the travel page. Two cups worth a detour.</p>
+      </div>
+      <div class="road-grid">
+        <a class="road-card" href="/travel#alaska" data-cursor="Alaska">
+          <span class="frame wipe"><Img src="/media/trips/alaska/iced-coffee" alt="Dhruti sipping an iced coffee on a deck in Alaska" sizes="(max-width: 800px) 100vw, 45vw" /></span>
+          <span class="rd"><span class="h3">Iced coffee in Alaska</span><span class="mono muted">Alaska roll <Icon name="arrow" /></span></span>
+        </a>
+        <a class="road-card" href="/travel#chicago" data-cursor="Chicago">
+          <span class="frame wipe" style="--d:150ms"><Img src="/media/trips/chicago/drinks" alt="Two frothy drinks in crested mugs on a marble bar in Chicago" sizes="(max-width: 800px) 100vw, 45vw" /></span>
+          <span class="rd"><span class="h3">Warm drinks in Chicago</span><span class="mono muted">Chicago roll <Icon name="arrow" /></span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+  <script type="application/json" id="wheel-data" set:html={JSON.stringify(wheel)} />
+</Base>
+
+<style>
+  /* ---------- hero ---------- */
+  .chero { min-height: 100svh; display: grid; align-items: center; padding: 7rem 0 3rem; }
+  .chero-in { display: grid; grid-template-columns: 1.3fr 1fr; gap: 2rem; align-items: center; }
+  .title { font-size: clamp(6rem, 21vw, 21rem); letter-spacing: -0.045em; line-height: .8; margin: 1.2rem 0 2rem; }
+  .title :global(em) { color: var(--safelight); }
+  .cup { width: 100%; max-width: 460px; margin-inline: auto; overflow: visible; }
+  .cup .steam path { fill: none; stroke: var(--paper); stroke-width: 3; stroke-linecap: round; opacity: 0; stroke-dasharray: 160; animation: steam 3.6s ease-in-out infinite; }
+  .cup .steam path:nth-child(2) { animation-delay: 1.1s; }
+  .cup .steam path:nth-child(3) { animation-delay: 2.2s; }
+  @keyframes steam { 0% { opacity: 0; stroke-dashoffset: 160; transform: translateY(10px); } 30% { opacity: .55; } 100% { opacity: 0; stroke-dashoffset: -160; transform: translateY(-26px); } }
+  .cup .saucer { fill: var(--ink-3); }
+  .cup .body { fill: var(--paper); }
+  .cup .handle { fill: none; stroke: var(--paper); stroke-width: 12; stroke-linecap: round; }
+  .cup .rim { fill: #d9cfbd; }
+  .cup .crema { fill: #b0703c; }
+  .cup .art { fill: #f0d9b5; stroke: #f0d9b5; stroke-width: 1; }
+  @media (max-width: 900px) { .chero-in { grid-template-columns: 1fr; } .cup { max-width: 280px; } }
+
+  /* ---------- tabs (shared look with the shelf filter) ---------- */
+  .tabs { position: relative; display: flex; flex-wrap: wrap; gap: .25rem; padding: .3rem; border: 1px solid var(--line); border-radius: 999px; }
+  .tabs button { position: relative; z-index: 1; min-height: 44px; padding: 0 1.1rem; border-radius: 999px; font-size: .95rem; color: var(--fog); transition: color 260ms ease; display: inline-flex; align-items: center; gap: .5rem; }
+  .tabs button[aria-selected='true'] { color: var(--ink); }
+  .tabs .pill { position: absolute; z-index: 0; left: 0; top: 0; border-radius: 999px; background: var(--paper); transition: transform 420ms var(--ease-out), width 420ms var(--ease-out); }
+
+  /* ---------- receipts ---------- */
+  .receipts { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1rem, 2.5vw, 2rem); align-items: start; }
+  .receipt { display: grid; gap: 1rem; }
+  .paper-slip {
+    background: #f4efe6; color: var(--ink); padding: 1.6rem 1.5rem 2rem; position: relative;
+    font-family: var(--mono); box-shadow: 0 24px 40px -28px rgb(0 0 0 / .8);
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%;
+    rotate: calc((var(--k) - 1) * .8deg);
+    transition: rotate 500ms var(--ease-out), translate 500ms var(--ease-out);
+    clip-path: inset(0 0 100% 0); animation: print 1100ms steps(14) both; animation-delay: calc(200ms + var(--k) * 180ms);
+  }
+  @keyframes print { to { clip-path: inset(0 0 0 0); } }
+  @media (hover: hover) { .receipt:hover .paper-slip { rotate: 0deg; translate: 0 -6px; } }
+  .rc-top { display: flex; justify-content: space-between; font-size: .66rem; color: var(--fog-2); padding-bottom: .9rem; border-bottom: 1px dashed var(--line-paper); }
+  .rc-name { font-family: var(--serif); font-weight: 400; font-size: clamp(1.9rem, 2.6vw, 2.5rem); line-height: 1; margin: 1.2rem 0 .3rem; }
+  .rc-area { font-size: .7rem; color: var(--fog-2); text-transform: uppercase; }
+  .rc-lines { margin: 1.2rem 0 0; font-size: .8rem; display: grid; gap: .5rem; }
+  .rc-lines div { display: flex; gap: .5rem; align-items: baseline; }
+  .rc-lines div::after { content: ''; order: 1; flex: 1; border-bottom: 1px dotted rgb(18 16 14 / .35); translate: 0 -3px; }
+  .rc-lines dt { order: 0; }
+  .rc-lines dd { order: 2; margin: 0; text-align: right; }
+  .rc-foot { font-size: .62rem; color: var(--fog-2); text-align: center; margin-top: 1.4rem; text-transform: uppercase; letter-spacing: .14em; }
+  .rc-code { width: 60%; height: 22px; margin: .8rem auto 0; fill: var(--ink); }
+  .receipts[hidden] { display: none; }
+  @media (max-width: 900px) { .receipts { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .receipts { grid-template-columns: 1fr; } }
+
+  /* ---------- wheel ---------- */
+  .wheel-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  .wheel-txt { display: grid; gap: 1.4rem; align-content: start; }
+  .readout { border-top: 1px solid var(--line-paper); padding-top: 1.4rem; display: grid; gap: .8rem; min-height: 11rem; align-content: start; }
+  .notes { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .notes :global(.chip) { text-transform: capitalize; animation: chipIn 400ms var(--ease-out) both; }
+  .notes :global(.chip:nth-child(2)) { animation-delay: 30ms; } .notes :global(.chip:nth-child(3)) { animation-delay: 60ms; } .notes :global(.chip:nth-child(n+4)) { animation-delay: 90ms; }
+  @keyframes chipIn { from { opacity: 0; translate: 0 6px; } }
+  .wheel { width: 100%; max-width: 560px; margin-inline: auto; overflow: visible; }
+  .spin { transform-origin: 220px 220px; transition: transform 900ms var(--ease-out); }
+  .slice { cursor: pointer; outline: none; }
+  .slice path { fill: var(--c); stroke: var(--paper); stroke-width: 2; transform-origin: 220px 220px; transition: transform 400ms var(--ease-out), filter 300ms ease; animation: sliceIn 900ms var(--ease-out) both; animation-delay: calc(var(--i) * 50ms); }
+  @keyframes sliceIn { from { transform: scale(.6) rotate(-20deg); opacity: 0; } }
+  .slice text { fill: #fff; font-family: var(--sans); font-size: 13px; font-weight: 500; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+  .slice.on path { transform: scale(1.06); }
+  .slice:focus-visible path { stroke: var(--ink); stroke-width: 3; }
+  .wheel:has(.slice.on) .slice:not(.on) path { filter: saturate(.4) brightness(1.1); }
+  .hub { fill: var(--paper); stroke: var(--line-paper); }
+  .hub-t { font-family: var(--serif); font-size: 34px; text-anchor: middle; fill: var(--ink); }
+  .hub-s { font-family: var(--mono); font-size: 11px; text-anchor: middle; fill: var(--fog-2); text-transform: uppercase; letter-spacing: .1em; }
+  .needle { fill: var(--safelight); }
+  @media (max-width: 900px) { .wheel-grid { grid-template-columns: 1fr; } }
+
+  /* ---------- calculator ---------- */
+  .calc { display: grid; grid-template-columns: 1.3fr 1fr; gap: 2rem; border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(1.2rem, 3vw, 2.4rem); }
+  .calc-in { display: grid; gap: 2rem; align-content: start; }
+  .methods { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+  .method { position: relative; display: grid; gap: .3rem; padding: 1rem; border: 1px solid var(--line); border-radius: var(--r); cursor: pointer; transition: border-color 200ms ease, background 200ms ease, transform 160ms var(--ease-out); }
+  .method:active { transform: scale(.97); }
+  .method input { position: absolute; opacity: 0; pointer-events: none; }
+  .method .m-name { font-family: var(--serif); font-size: 1.35rem; line-height: 1.05; }
+  .method:has(input:checked) { border-color: var(--safelight); background: var(--safelight-soft); }
+  .method:has(input:focus-visible) { outline: 2px solid var(--safelight); outline-offset: 3px; }
+  @media (hover: hover) { .method:hover { background: var(--ink-2); } }
+  .dose { display: grid; gap: .6rem; }
+  .dose-row { display: flex; align-items: baseline; gap: .6rem; }
+  .dose-row .display { font-size: clamp(4rem, 9vw, 7rem); line-height: .85; }
+  input[type='range'] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: none; cursor: pointer; }
+  input[type='range']::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--safelight) var(--pct, 10%), var(--ink-3) var(--pct, 10%)); }
+  input[type='range']::-moz-range-track { height: 4px; border-radius: 4px; background: var(--ink-3); }
+  input[type='range']::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--safelight); }
+  input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -11px; border-radius: 50%; background: var(--paper); border: 4px solid var(--safelight); transition: transform 160ms var(--ease-out); }
+  input[type='range']:active::-webkit-slider-thumb { transform: scale(1.15); }
+  input[type='range']::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--paper); border: 4px solid var(--safelight); }
+  .calc-out { display: grid; grid-template-columns: auto 1fr; gap: 1.5rem; align-items: center; }
+  .carafe { width: clamp(120px, 14vw, 190px); }
+  .liquid { fill: #6b3d1f; transform: translateY(var(--lv, 200px)); transition: transform 700ms var(--ease-out); }
+  .wave { fill: #8a5129; transform: translateY(calc(var(--lv, 200px) - 20px)); transition: transform 700ms var(--ease-out); animation: wave 3s linear infinite; }
+  @keyframes wave { from { translate: 0 0; } to { translate: -100px 0; } }
+  .glass { fill: none; stroke: var(--paper); stroke-width: 3; stroke-linejoin: round; }
+  .res { margin: 0; display: grid; gap: 1.4rem; }
+  .res dd { margin: .3rem 0 0; }
+  .res .display { font-size: clamp(3rem, 6vw, 5rem); line-height: .9; }
+  .res [data-cups] { font-family: var(--serif); font-size: 1.6rem; }
+  @media (max-width: 900px) { .calc { grid-template-columns: 1fr; } .methods { grid-template-columns: 1fr 1fr; } }
+
+  /* ---------- on the road ---------- */
+  .road-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1rem, 2.5vw, 2rem); }
+  .road-card { display: grid; gap: 1rem; }
+  .road-card .frame { display: block; aspect-ratio: 4 / 5; }
+  .road-card .rd { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .road-card .rd :global(svg) { width: 14px; height: 14px; display: inline; vertical-align: -2px; transition: translate 300ms var(--ease-out); }
+  @media (hover: hover) { .road-card:hover :global(img) { scale: 1.03; } .road-card:hover .rd :global(svg) { translate: 4px 0; } }
+  @media (max-width: 720px) { .road-grid { grid-template-columns: 1fr; } }
+
+  @media (prefers-reduced-motion: reduce) { .paper-slip { clip-path: none; animation: none; } .cup .steam path { opacity: .4; stroke-dasharray: none; } }
+</style>
+
+<script>
+  import { reduced } from '../scripts/motion';
+
+  // base tabs
+  const tabs = document.querySelector<HTMLElement>('[data-tabs]')!;
+  const pill = tabs.querySelector<HTMLElement>('.pill')!;
+  const btns = Array.from(tabs.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+  const move = (b: HTMLElement) => { pill.style.width = b.offsetWidth + 'px'; pill.style.height = b.offsetHeight + 'px'; pill.style.transform = `translate(${b.offsetLeft}px, ${b.offsetTop}px)`; };
+  const select = (b: HTMLButtonElement) => {
+    btns.forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+    move(b);
+    document.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => {
+      const on = p.dataset.panel === b.dataset.tab;
+      p.hidden = !on;
+      // reprint the receipts
+      if (on) p.querySelectorAll<HTMLElement>('.paper-slip').forEach((s) => { s.style.animation = 'none'; void s.offsetWidth; s.style.animation = ''; });
+    });
+  };
+  btns.forEach((b) => b.addEventListener('click', () => select(b)));
+  tabs.addEventListener('keydown', (e) => {
+    const i = btns.indexOf(document.activeElement as HTMLButtonElement);
+    if (i < 0 || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+    const n = btns[(i + (e.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length];
+    n.focus(); select(n);
+  });
+  const settle = () => move(btns.find((b) => b.getAttribute('aria-selected') === 'true')!);
+  settle(); addEventListener('resize', settle); document.fonts?.ready.then(settle);
+
+  // flavor wheel: pick a slice, the wheel turns it under the needle
+  const wheel = JSON.parse(document.getElementById('wheel-data')!.textContent!);
+  const spin = document.querySelector<SVGGElement>('[data-spin]')!;
+  const nameEl = document.querySelector<HTMLElement>('[data-w-name]')!;
+  const notesEl = document.querySelector<HTMLElement>('[data-w-notes]')!;
+  const slices = Array.from(document.querySelectorAll<SVGGElement>('.slice'));
+  let turn = 0;
+  const pick = (g: SVGGElement) => {
+    const i = Number(g.dataset.i);
+    slices.forEach((s) => s.classList.toggle('on', s === g));
+    const target = -Number(g.dataset.mid);
+    let delta = ((target - turn) % 360 + 540) % 360 - 180;
+    turn += delta;
+    spin.style.transform = `rotate(${turn}deg)`;
+    nameEl.textContent = wheel[i].name;
+    notesEl.innerHTML = wheel[i].notes.map((n: string) => `<li class="chip">${n}</li>`).join('');
+  };
+  slices.forEach((g) => {
+    g.addEventListener('click', () => pick(g));
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(g); } });
+  });
+  pick(slices[1]);
+
+  // brew calculator
+  const calc = document.querySelector<HTMLElement>('[data-calc]')!;
+  const doseIn = calc.querySelector<HTMLInputElement>('[data-dose-in]')!;
+  const doseOut = calc.querySelector<HTMLOutputElement>('[data-dose-out]')!;
+  const water = calc.querySelector<HTMLOutputElement>('[data-water]')!;
+  const cups = calc.querySelector<HTMLOutputElement>('[data-cups]')!;
+  const note = calc.querySelector<HTMLElement>("[data-tip]")!;
+  const liquid = calc.querySelector<SVGElement>('[data-liquid]')!.parentElement!.parentElement as unknown as SVGSVGElement;
+  let ratio = 16;
+  let shown = 240;
+  const render = () => {
+    const g = Number(doseIn.value);
+    const w = Math.round(g * ratio);
+    doseOut.textContent = String(g);
+    doseIn.style.setProperty('--pct', `${((g - 5) / 95) * 100}%`);
+    // count the water number toward its new value
+    const from = shown; const t0 = performance.now();
+    const step = (t: number) => {
+      const p = reduced ? 1 : Math.min(1, (t - t0) / 350);
+      const v = Math.round(from + (w - from) * (1 - Math.pow(1 - p, 3)));
+      water.textContent = String(v);
+      if (p < 1) requestAnimationFrame(step); else shown = w;
+    };
+    requestAnimationFrame(step);
+    const isEsp = ratio <= 3;
+    cups.textContent = isEsp ? `${Math.max(1, Math.round(w / 36))} ${Math.round(w / 36) > 1 ? 'shots' : 'shot'}` : `${(w / 240).toFixed(1).replace('.0', '')} ${w / 240 > 1.05 ? 'cups' : 'cup'}, 8 oz each`;
+    // fill level: 0 at the bottom (240) to the neck (60)
+    const level = 240 - Math.min(1, w / (isEsp ? 200 : 1600)) * 180;
+    liquid.style.setProperty('--lv', `${level}px`);
+  };
+  calc.querySelectorAll<HTMLInputElement>('input[name="method"]').forEach((r) => r.addEventListener('change', () => {
+    ratio = Number(r.dataset.ratio);
+    doseIn.value = r.dataset.dose!;
+    note.textContent = r.dataset.note!;
+    render();
+  }));
+  doseIn.addEventListener('input', render);
+  render();
+</script>

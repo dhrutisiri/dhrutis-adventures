@@ -1,62 +1,52 @@
 ---
-import '@fontsource/almendra/400.css';
-import '@fontsource/almendra/400-italic.css';
-import '@fontsource/almendra/700.css';
-import '@fontsource/alegreya/400.css';
-import '@fontsource/alegreya/400-italic.css';
-import '@fontsource/alegreya/500.css';
-import '@fontsource/alegreya-sans/400.css';
-import '@fontsource/alegreya-sans/500.css';
 import '../styles/global.css';
-import { site } from '../data/site';
-import Crest from '../components/Crest.astro';
-import CastleFooter from '../components/CastleFooter.astro';
+import Footer from '../components/Footer.astro';
 import Lightbox from '../components/Lightbox.astro';
-
-interface Props {
-  title?: string;
-  description?: string;
-  theme: 'home' | 'library' | 'atlas' | 'grounds';
-  navOverImage?: boolean;
-}
-
-const { title, description = site.description, theme, navOverImage = false } = Astro.props;
-const fullTitle = title ? `${title} | ${site.title}` : site.title;
-const path = Astro.url.pathname;
-const pages = [
-  { href: '/library/', label: 'The Library' },
-  { href: '/atlas/', label: 'The Atlas' },
-  { href: '/grounds/', label: 'Grounds & Plates' },
+import { site } from '../data/site';
+interface Props { title?: string; description?: string; page: 'home' | 'books' | 'travel' | 'coffee'; image?: string; }
+const { title, description = site.description, page, image = '/media/home/hero-1280.webp' } = Astro.props;
+const full = title ? `${title} · ${site.title}` : `${site.title}: ${site.tagline}`;
+const links = [
+  { href: '/books', label: 'Books', key: 'books' },
+  { href: '/travel', label: 'Travel', key: 'travel' },
+  { href: '/coffee', label: 'Coffee', key: 'coffee' },
 ];
-const links = site.links.filter((l) => l.url);
-// footer year from the build date, so it never goes stale
-const year = new Date().getFullYear();
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" class="no-js" data-page={page}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{fullTitle}</title>
+    <title>{full}</title>
     <meta name="description" content={description} />
-    <meta property="og:title" content={fullTitle} />
+    <meta name="theme-color" content="#12100e" />
+    <meta property="og:title" content={full} />
     <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:type" content="website" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <slot name="head" />
+    <link rel="preload" href="/media/home/hero-1920.webp" as="image" media="(min-width: 800px)" />
   </head>
-  <body data-theme={theme}>
-    <nav class:list={['site-nav', { 'over-image': navOverImage }]} aria-label="Main">
-      <a class="home-link" href="/"><Crest size={30} /><span>{site.name}</span></a>
-      <ul>
-        {pages.map((p) => (
-          <li><a href={p.href} aria-current={path.startsWith(p.href) ? 'page' : undefined}>{p.label}</a></li>
-        ))}
-      </ul>
-    </nav>
-    <main>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="curtain" aria-hidden="true"></div>
+    <header class="nav">
+      <a href="/" class="brand" aria-label="Dhruti’s Adventures, cover page" data-scramble><span data-scramble-text>Dhruti</span><i>’s adventures</i></a>
+      <nav aria-label="Main">
+        <ul>
+          {links.map((l) => (
+            <li><a class="nl" href={l.href} aria-current={page === l.key ? 'page' : undefined} data-scramble><span data-scramble-text>{l.label}</span></a></li>
+          ))}
+        </ul>
+      </nav>
+      <span class="counter" data-frame aria-hidden="true">FR 00/36</span>
+    </header>
+    <main id="main">
       <slot />
     </main>
-    <CastleFooter links={links} name={site.name} year={year} />
+    <Footer />
     <Lightbox />
+    <div class="grain" aria-hidden="true"></div>
+    <script>import '../scripts/motion';</script>
   </body>
 </html>

@@ -1,309 +1,442 @@
 ---
 import Base from '../layouts/Base.astro';
+import Img from '../components/Img.astro';
+import Icon from '../components/Icon.astro';
+import Marquee from '../components/Marquee.astro';
 import { site } from '../data/site';
 import { books } from '../data/books';
 import { trips } from '../data/trips';
-import { beans, cafeDrinks } from '../data/grounds';
-import RealmMap from '../components/RealmMap.astro';
-import Motes from '../components/Motes.astro';
+import { cafeDrinks } from '../data/grounds';
+import { tripMiles } from '../lib/geo';
 
-// lately: pulled from the other pages, samples skipped
-const reading = books.find((b) => b.shelf === 'reading');
-const lastBook = reading ?? [...books].filter((b) => b.finished && !b.sample).sort((a, b) => (b.finished! > a.finished! ? 1 : -1))[0]
-  ?? [...books].reverse().find((b) => b.shelf === 'read' && !b.sample);
-const lastCoffee = beans.find((b) => !b.sample) ?? cafeDrinks.find((c) => !c.sample);
-const lastTrip = [...trips]
-  .filter((t) => t.status === 'logged')
-  .sort((a, b) => ((b.start ?? '') > (a.start ?? '') ? 1 : -1))[0];
-const nextTrip = trips.find((t) => t.status === 'upcoming');
+const logged = trips.filter((t) => t.status === 'logged');
+const next = trips.find((t) => t.status === 'upcoming');
+const pages = books.filter((b) => b.shelf === 'read').reduce((s, b) => s + b.pages, 0);
+const miles = logged.reduce((s, t) => s + tripMiles(t), 0);
+const photoCount = logged.reduce((s, t) => s + t.stops.reduce((a, st) => a + (st.media?.length ?? 0), 0), 0);
+const series = new Set(books.filter((b) => b.series).map((b) => b.series!.name)).size;
 
-const film = [
-  { src: '/media/home/moonrise', alt: 'An orange moon rising through dark trees' },
-  { src: '/media/home/canyon', alt: 'A mossy sandstone canyon with hikers far below' },
-  { src: '/media/home/skyline-dusk', alt: 'A city skyline at dusk across the water' },
-  { src: '/media/home/autumn-street', alt: 'A street covered in yellow leaves under golden trees' },
-  { src: '/media/home/cathedral', alt: 'The painted ceiling and long nave of a cathedral' },
-  { src: '/media/home/indiana-dunes', alt: 'An Indiana sign on an empty beach under deep blue sky' },
+const sheet = [
+  { src: '/media/home/autumn-street', alt: 'A street buried in orange leaves under a canopy of autumn trees' },
+  { src: '/media/home/bridge-autumn', alt: 'A suspension footbridge over a still river lined with fall color' },
+  { src: '/media/home/canyon', alt: 'A narrow sandstone canyon with ferns and a person far below' },
+  { src: '/media/home/cathedral', alt: 'The nave of a cathedral with flags hanging along the arches' },
+  { src: '/media/home/cloud-ridge', alt: 'Low clouds pouring over a dark ridge above a small house' },
   { src: '/media/home/gallery-stairs', alt: 'A stairwell hung floor to ceiling with bright paintings' },
-  { src: '/media/home/vineyard', alt: 'Two glasses of wine on a table looking over fields and hills' },
-  { src: '/media/home/wing-sunset', alt: 'A plane wing against an orange sunset' },
+  { src: '/media/home/indiana-dunes', alt: 'The Indiana Dunes beach under a clear blue sky', where: 'Indiana Dunes' },
+  { src: '/media/home/moonrise', alt: 'An orange full moon rising in a dark blue sky' },
+  { src: '/media/home/river-fog', alt: 'Fog settling over a river between autumn trees' },
+  { src: '/media/home/skyline-dusk', alt: 'A city skyline in silhouette at dusk, boats on the water' },
+  { src: '/media/home/vineyard', alt: 'A glass of white wine on a table looking out over a vineyard' },
+  { src: '/media/home/wing-sunset', alt: 'An airplane wing over the clouds at sunset' },
 ];
-const srcset = (base: string) => [1280, 1920, 2576].map((w) => `${base}-${w}.webp ${w}w`).join(', ');
+const rows = [sheet.slice(0, 4), sheet.slice(4, 8), sheet.slice(8, 12)];
+
+const rooms = [
+  { href: '/books', name: 'Books', it: 'the shelf', meta: `${books.length} books · ${series} series`, img: '/media/home/gallery-stairs-800.webp', alt: '' },
+  { href: '/travel', name: 'Travel', it: 'the rolls', meta: `${logged.length} trips · ${photoCount} frames`, img: '/media/trips/alaska/fjord-bow-800.webp', alt: '' },
+  { href: '/coffee', name: 'Coffee', it: 'the bar', meta: `${cafeDrinks.length} cafés · 2 home bases`, img: '/media/trips/chicago/drinks-800.webp', alt: '' },
+];
+
+const marquee = ['Throne of Glass', 'Kenai Fjords', 'Dog sledding on a glacier', 'Greyhouse Coffee', 'Chicago Jazz Festival', 'Kingdom of Ash', 'Dim sum in Chinatown', 'Turnagain Arm'];
 ---
-<Base theme="home" navOverImage>
-  <link slot="head" rel="preload" as="image" href="/media/home/hero-1920.webp" imagesrcset={srcset('/media/home/hero')} imagesizes="max(100vw, 133svh)" />
-
-  <header class="hero">
-    <div class="frame">
-      <img class="layer photo" src="/media/home/hero-1920.webp" srcset={srcset('/media/home/hero')} sizes="max(100vw, 133svh)" alt="Dhruti standing on railroad tracks beside Turnagain Arm in Alaska, holding a camera, with clouds low over the mountains" />
-      <div class="glow" aria-hidden="true"></div>
-      <h1 class="title">
-        <span class="kicker">Dhruti's</span>{" "}
-        <span class="word back" aria-hidden="true">Adventures</span>
-        <span class="visually-hidden">Adventures</span>{" "}
-        <span class="sub">stories through my lens</span>
-      </h1>
-      <img class="layer cut" src="/media/home/hero-cut-1920.webp" srcset={srcset('/media/home/hero-cut')} sizes="max(100vw, 133svh)" alt="" />
-      <span class="word front" aria-hidden="true">Adventures</span>
+<Base page="home">
+  <!-- 1. the cover: the print develops, the name sits behind her -->
+  <section class="cover" aria-label="Cover">
+    <div class="plate" data-plate>
+      <img class="bg" src="/media/home/hero-1920.webp" srcset="/media/home/hero-1280.webp 1280w, /media/home/hero-1920.webp 1920w, /media/home/hero-2576.webp 2576w" sizes="100vw" width="1920" height="1440" alt="Dhruti standing on the rocks beside the railroad tracks at Turnagain Arm, Alaska, holding a camera, low clouds over the mountains" fetchpriority="high" />
+      <h1 class="name" data-name><span class="sr">Dhruti’s Adventures</span><span aria-hidden="true">{'Dhruti'.split('').map((c, i) => <span class="ch" style={`--i:${i}`}>{c}</span>)}</span></h1>
+      <img class="cut" src="/media/home/hero-cut-1920.webp" srcset="/media/home/hero-cut-1280.webp 1280w, /media/home/hero-cut-1920.webp 1920w, /media/home/hero-cut-2576.webp 2576w" sizes="100vw" width="1920" height="1440" alt="" aria-hidden="true" />
     </div>
-    <Motes class="hero-motes" count={56} />
-    <p class="where">Turnagain Arm, Alaska</p>
-    <a class="scroll-cue" href="#about" aria-label="Scroll to the introduction"><span></span></a>
-  </header>
-
-  <script>
-    // layered parallax: the photo drifts slower than the page and the title drifts against it,
-    // so ADVENTURES sinks behind her as you scroll
-    const hero = document.querySelector<HTMLElement>('.hero');
-    if (hero && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      let ticking = false;
-      const draw = () => {
-        hero.style.setProperty('--y', String(Math.min(window.scrollY, hero.offsetHeight)));
-        ticking = false;
-      };
-      addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(draw); } }, { passive: true });
-      draw();
-    }
-  </script>
-
-  <section class="about" id="about">
-    <img class="wash" src="/media/home/river-fog-1600.webp" alt="" aria-hidden="true" />
-    <div class="wrap about-grid">
-      <div class="about-text">{site.about.map((p) => <p>{p}</p>)}</div>
-      <div class="prints" aria-hidden="true">
-        <img class="p1" src="/media/home/bridge-autumn-800.webp" alt="" loading="lazy" />
-        <img class="p2" src="/media/home/cloud-ridge-800.webp" alt="" loading="lazy" />
-        <img class="p3" src="/media/home/canyon-800.webp" alt="" loading="lazy" />
-      </div>
+    <div class="vf" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="hud">
+      <p class="mono tl"><span class="rec"></span><span data-develop>Developing</span></p>
+      <p class="mono tr">Turnagain Arm, AK<br /><span class="muted">61.0° N, 149.5° W</span></p>
+      <p class="tag">Stories through <em>my lens.</em> Books I can’t stop talking about, places I’ve been, and the coffee in between.</p>
+      <p class="mono br">West Lafayette <span class="num" data-clock>--:--</span></p>
+      <button class="mono cue" data-cue aria-label="Scroll to the introduction"><span>Scroll</span><i></i></button>
     </div>
   </section>
 
-  <RealmMap />
+  <!-- 2. who she is: words light up as you read -->
+  <section class="intro sec" id="intro">
+    <div class="wrap intro-grid">
+      <div>
+        <p class="statement" data-highlight>
+          I’m Dhruti, a junior at Purdue studying Integrated Business and Engineering.
+          This is where I keep the books I’m reading, the places I’ve been, and the coffee
+          and food I keep going back to. Most of the photos are mine, taken on whatever camera I had on me.
+        </p>
+      </div>
+      <aside class="card-id rise">
+        <div class="frame wipe portrait"><Img src="/media/trips/chicago/lakefront" alt="Dhruti on the Chicago lakefront path, autumn trees and towers behind her" sizes="(max-width: 900px) 80vw, 26vw" /></div>
+        <dl class="facts">
+          <div><dt class="mono muted">Based in</dt><dd>West Lafayette, Indiana</dd></div>
+          <div><dt class="mono muted">Studying</dt><dd>IBE, minor in AI/ML · Purdue ’28</dd></div>
+          <div><dt class="mono muted">Reading</dt><dd>Fantasy, mostly</dd></div>
+          <div><dt class="mono muted">Shooting</dt><dd>Whatever camera is on me</dd></div>
+        </dl>
+      </aside>
+    </div>
+  </section>
 
-  <section class="film" aria-label="Recent photos" data-lightbox>
-    <div class="reel">
-      <ul>
-        {film.map((f) => <li><img src={`${f.src}-800.webp`} alt={f.alt} loading="lazy" /></li>)}
+  <Marquee items={marquee} />
+
+  <!-- 3. the three rooms -->
+  <section class="rooms sec" aria-labelledby="rooms-h">
+    <div class="wrap">
+      <div class="head-row">
+        <h2 class="h2" id="rooms-h" data-split>Pick a <em>room</em></h2>
+        <p class="muted">Three corners of the same life. Each one is a page of its own.</p>
+      </div>
+      <ul class="room-list">
+        {rooms.map((r, i) => (
+          <li>
+            <a class="room" href={r.href} data-img={r.img} data-cursor="Open">
+              <span class="rn"><span>{r.name}</span> <em>{r.it}</em></span>
+              <span class="mono meta muted">{r.meta}</span>
+              <span class="go" aria-hidden="true"><Icon name="arrow" /></span>
+              <img class="thumb" src={r.img} alt="" loading="lazy" width="800" height="600" />
+            </a>
+          </li>
+        ))}
       </ul>
-      <ul aria-hidden="true">
-        {film.map((f) => <li><img src={`${f.src}-800.webp`} alt="" loading="lazy" /></li>)}
-      </ul>
+    </div>
+    <div class="preview" aria-hidden="true"><img alt="" /></div>
+  </section>
+
+  <!-- 4. the numbers so far -->
+  <section class="tally" aria-labelledby="tally-h">
+    <div class="wrap">
+      <h2 class="mono muted" id="tally-h">The tally so far</h2>
+      <dl class="tally-grid">
+        <div><dt>Books logged</dt><dd class="display" data-count={books.length}>{books.length}</dd></div>
+        <div><dt>Pages read</dt><dd class="display" data-count={pages}>{pages.toLocaleString('en-US')}</dd></div>
+        <div><dt>Route miles mapped</dt><dd class="display" data-count={miles}>{miles.toLocaleString('en-US')}</dd></div>
+        <div><dt>Trip photos</dt><dd class="display" data-count={photoCount}>{photoCount}</dd></div>
+      </dl>
     </div>
   </section>
 
-  <section class="lately wrap" aria-labelledby="lately-h">
-    <h2 id="lately-h">Lately</h2>
-    <dl>
-      <div>
-        <dt>{reading ? 'Reading' : 'Last read'}</dt>
-        <dd>
-          {lastBook ? (
-            <Fragment>
-              <a href={`/library/${lastBook.slug}/`}><cite>{lastBook.title}</cite></a>
-              {reading?.progress && <span class="small"> page {reading.progress} of {reading.pages}</span>}
-            </Fragment>
-          ) : <span class="small">Nothing on the nightstand yet</span>}
-        </dd>
+  <!-- 5. next trip: a boarding pass with a live countdown -->
+  {next && (
+    <section class="next sec" aria-labelledby="next-h">
+      <div class="wrap next-grid">
+        <div>
+          <h2 class="h2" id="next-h" data-split>Next roll: <em>{next.name}</em></h2>
+          <p class="lede muted rise">{next.subtitle}. Epic Universe is on the list, and this page gets a new roll when I’m back.</p>
+          <a class="btn rise" href="/travel#florida" data-magnetic>See the plan <Icon name="arrow" /></a>
+        </div>
+        <article class="pass rise" data-countdown={`${next.start}T07:00:00-05:00`} aria-label={`Countdown to ${next.name}`}>
+          <header class="pass-top">
+            <span class="mono">Boarding pass</span>
+            <span class="mono">{new Date(next.start + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+          </header>
+          <div class="pass-route">
+            <div><span class="display code">BWI</span><span class="mono muted">Baltimore</span></div>
+            <svg class="plane" viewBox="0 0 120 24" aria-hidden="true"><path d="M2 12h116" stroke="currentColor" stroke-dasharray="3 5" /><path class="jet" d="M60 6l6 6-6 6M54 12h12" stroke="currentColor" fill="none" stroke-width="1.5" /></svg>
+            <div class="r"><span class="display code">MCO</span><span class="mono muted">Orlando</span></div>
+          </div>
+          <div class="pass-clock" role="timer" aria-live="off">
+            {['days', 'hrs', 'min', 'sec'].map((u) => (
+              <div><span class="display num" data-unit={u}>00</span><span class="mono muted">{u}</span></div>
+            ))}
+          </div>
+          <footer class="pass-foot">
+            <span class="mono muted">Passenger</span><span class="mono">Dhruti + family</span>
+            <svg class="barcode" viewBox="0 0 160 36" aria-hidden="true">{Array.from({ length: 48 }, (_, i) => <rect x={i * 3.3} y="0" width={[1, 2, 1, 1.5, 2.4][i % 5]} height="36" />)}</svg>
+          </footer>
+        </article>
       </div>
-      <div>
-        <dt>Last coffee</dt>
-        <dd>
-          {lastCoffee ? (
-            'origin' in lastCoffee
-              ? <a href={`/grounds/#bean-${lastCoffee.slug}`}>{lastCoffee.origin} {lastCoffee.name}</a>
-              : <a href="/grounds/#cafes">{lastCoffee.drink ? `${lastCoffee.drink}, ${lastCoffee.cafe}` : lastCoffee.cafe}</a>
-          ) : <span class="small">None logged yet</span>}
-        </dd>
+    </section>
+  )}
+
+  <!-- 6. the contact sheet: favorites that don't belong to a trip -->
+  <section class="sheet paper sec" aria-labelledby="sheet-h">
+    <div class="wrap">
+      <div class="head-row">
+        <h2 class="h2" id="sheet-h" data-split>The contact <em>sheet</em></h2>
+        <div class="sheet-side">
+          <p class="muted">Frames I like that don’t belong to any one trip. Hover to mark one up, click to see it big.</p>
+          <button class="btn" data-shuffle data-magnetic="0.2">Shuffle the sheet <Icon name="plus" /></button>
+        </div>
       </div>
-      <div>
-        <dt>{nextTrip ? 'Next trip' : 'Latest trip'}</dt>
-        <dd>
-          {nextTrip
-            ? <a href={`/atlas/${nextTrip.slug}/`}>{nextTrip.name}</a>
-            : lastTrip && <a href={`/atlas/${lastTrip.slug}/`}>{lastTrip.name}</a>}
-        </dd>
+      <div class="strips" data-strips>
+        {rows.map((row, r) => (
+          <div class="strip">
+            <div class="edge mono" aria-hidden="true"><span>DHRUTI · 36 EXP</span><span>{`◂ ${r * 4 + 1}A`}</span><span>SAFETY FILM</span><span>{`◂ ${r * 4 + 3}A`}</span></div>
+            <ul class="frames">
+              {row.map((p, i) => (
+                <li class="cell">
+                  <button class="shot" data-lb={p.src} data-lb-group="sheet" data-alt={p.alt} data-where={p.where} data-cursor="View" aria-label={`View larger: ${p.alt}`}>
+                    <span class="frame"><Img src={p.src} alt={p.alt} sizes="(max-width: 700px) 50vw, 24vw" /></span>
+                    <svg class="mark" viewBox="0 0 100 70" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M50 4C78 3 97 14 96 34 95 55 74 67 47 66 20 65 3 54 4 34 5 15 26 5 56 6" /></svg>
+                  </button>
+                  <span class="mono fno" aria-hidden="true">{String(r * 4 + i + 1).padStart(2, '0')}</span>
+                </li>
+              ))}
+            </ul>
+            <div class="edge mono" aria-hidden="true"><span>{`${r * 4 + 2}`}</span><span>{`${r * 4 + 3}`}</span><span>{`${r * 4 + 4}`}</span><span>{`${r * 4 + 5}`}</span></div>
+          </div>
+        ))}
       </div>
-    </dl>
+    </div>
   </section>
 
+  <!-- 7. close -->
+  <section class="close sec" aria-labelledby="close-h">
+    <div class="wrap close-in">
+      <h2 class="display" id="close-h" data-split>Start with a <em>book,</em> a <em>trip</em> or a <em>cup.</em></h2>
+      <div class="close-btns rise">
+        <a class="btn" href="/books" data-magnetic>Browse the shelf <Icon name="arrow" /></a>
+        <a class="btn" href="/travel" data-magnetic>Open the rolls <Icon name="arrow" /></a>
+        <a class="btn solid" href="/coffee" data-magnetic>Pull a shot <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
 </Base>
 
 <style>
-  /* the photo, the title and the cutout share one 4:3 frame so they stay aligned at every size */
-  .hero {
-    --W: max(100vw, calc(100svh * 4 / 3));
-    --H: calc(var(--W) * 3 / 4);
-    --L: clamp(calc(100vw - var(--W)), calc(50vw - var(--W) * 0.43), 0px);
-    --T: clamp(calc(100svh - var(--H)), calc((100svh - var(--H)) * 0.6), 0px);
-    position: relative;
-    height: 100svh;
-    min-height: 520px;
-    overflow: hidden;
-    background: #2a2f33;
-  }
-  .frame {
-    position: absolute;
-    width: var(--W);
-    height: var(--H);
-    left: var(--L);
-    top: var(--T);
-  }
-  .layer { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .frame { transform: translate3d(0, calc(var(--y, 0) * .32px), 0); will-change: transform; }
-  /* the title layer drifts against the photo, so the word slides down behind her */
-  .word, .kicker, .sub { translate: 0 calc(var(--y, 0) * .28px); }
-  .hero::after {
-    content: ''; position: absolute; inset: auto 0 0 0; height: 30%; z-index: 7; pointer-events: none;
-    background: linear-gradient(transparent, var(--bg));
-  }
-  /* golden hour: warm the sky and lift the light from the upper left */
-  .glow {
-    position: absolute; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: soft-light;
-    background:
-      radial-gradient(ellipse 70% 55% at 22% 18%, rgba(255, 190, 100, .9), transparent 72%),
-      linear-gradient(to bottom, rgba(240, 150, 70, .6), rgba(120, 70, 30, .1) 60%, rgba(18, 26, 21, .3));
-  }
-  .photo { z-index: 1; filter: saturate(1.08) contrast(1.04); }
-  .title { position: static; font-weight: 400; }
-  .cut { z-index: 3; pointer-events: none; filter: saturate(1.08) contrast(1.04); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-  .frame { --fs: min(calc(var(--W) * 0.118), 11.4vw); --cx: calc(-1 * var(--L) + 50vw); }
-  .word {
-    position: absolute;
-    left: calc(-1 * var(--L) + 50vw);
-    top: 55.5%;
-    transform: translate(-50%, -50%);
-    font-family: var(--font-display);
-    font-size: var(--fs);
-    line-height: 1;
-    letter-spacing: 0.01em;
-    text-transform: uppercase;
-    color: #f1eee6;
+  /* ---------- cover ---------- */
+  .cover { height: 100svh; min-height: 560px; position: relative; overflow: clip; background: #000; }
+  .plate { position: absolute; inset: 0; will-change: transform; }
+  .plate img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 44% 60%; }
+  .bg { animation: develop 2600ms var(--ease-out) 300ms both; }
+  .cut { z-index: 2; animation: develop 2600ms var(--ease-out) 300ms both; }
+  @keyframes develop {
+    0% { filter: brightness(0) contrast(1.6) sepia(1) hue-rotate(-30deg) saturate(3); }
+    35% { filter: brightness(.5) contrast(1.5) sepia(.9) hue-rotate(-30deg) saturate(2.4); }
+    100% { filter: none; }
+  }
+  .name {
+    position: absolute; z-index: 1; left: 0; right: 0; top: 50%;
+    text-align: center; font-family: var(--serif); font-weight: 400;
+    font-size: clamp(7rem, 27vw, 30rem); line-height: .8; letter-spacing: -0.035em;
+    color: var(--paper); mix-blend-mode: normal; translate: 0 -24%;
     white-space: nowrap;
-    z-index: 2;
   }
-  /* the front copy shows only the lower part of the letters, so the word passes behind her and comes back in front */
-  .word.front {
-    z-index: 5;
-    clip-path: inset(70% 0 0 0);
-    pointer-events: none;
-  }
-  .kicker, .sub {
-    position: absolute;
-    z-index: 2;
-    color: #f1eee6;
-    white-space: nowrap;
-    text-shadow: 0 1px 14px rgba(20, 24, 28, 0.45);
-  }
-  /* kicker sits on the word's left edge, the line under it ends on the right edge */
-  .kicker {
-    left: calc(var(--cx) - var(--fs) * 3.2);
-    top: calc(55.5% - var(--fs) * 0.52);
-    transform: translateY(-100%);
-    font-family: var(--font-display);
-    font-size: min(calc(var(--W) * 0.036), 7vw);
-  }
-  .sub {
-    right: calc(var(--W) - var(--cx) - var(--fs) * 3.2);
-    top: calc(55.5% + var(--fs) * 0.48);
-    font-family: var(--font-text);
-    font-style: italic;
-    font-size: min(calc(var(--W) * 0.017), 4.4vw);
-    letter-spacing: 0.02em;
-    z-index: 5;
-  }
-  @media (max-aspect-ratio: 4/5) {
-    .sub { right: auto; left: calc(-1 * var(--L) + var(--gutter)); top: auto; bottom: calc(100% - (100svh - var(--T)) + 4.5rem); font-size: 1.2rem; }
-  }
-  :global(.hero-motes) { z-index: 6; }
-  .scroll-cue {
-    position: absolute; left: 50%; bottom: 1.6rem; z-index: 8; translate: -50% 0;
-    width: 26px; height: 42px; border: 1.5px solid rgba(240, 207, 134, .7); border-radius: 14px;
-  }
-  .scroll-cue span { position: absolute; left: 50%; top: 8px; width: 3px; height: 8px; margin-left: -1.5px; border-radius: 2px; background: var(--accent-hi); }
-  @media (prefers-reduced-motion: no-preference) {
-    .scroll-cue span { animation: cue 2.2s cubic-bezier(.5, 0, .2, 1) infinite; }
-    @keyframes cue { 0% { opacity: 0; transform: translateY(0); } 25% { opacity: 1; } 80% { opacity: 0; transform: translateY(14px); } 100% { opacity: 0; } }
-  }
-  .where {
-    position: absolute;
-    right: var(--gutter);
-    bottom: 1.25rem;
-    margin: 0;
-    z-index: 8;
-    font-family: var(--font-ui);
-    font-size: 0.8rem;
-    color: rgba(241, 238, 230, 0.75);
+  .name .ch { display: inline-block; animation: chIn 1400ms var(--ease-out) both; animation-delay: calc(1100ms + var(--i) * 70ms); }
+  .name .ch:nth-child(2n) { font-style: italic; color: var(--safelight); }
+  @keyframes chIn { from { opacity: 0; transform: translateY(40%) rotate(4deg); filter: blur(10px); } }
+  .vf { position: absolute; inset: clamp(4.5rem, 9vh, 6rem) var(--pad) clamp(1.25rem, 4vh, 2.5rem); z-index: 3; pointer-events: none; }
+  .vf i { position: absolute; width: 28px; height: 28px; border: 0 solid rgb(239 232 220 / .7); animation: vfIn 900ms var(--ease-out) 1600ms both; }
+  .vf i:nth-child(1) { left: 0; top: 0; border-width: 1.5px 0 0 1.5px; }
+  .vf i:nth-child(2) { right: 0; top: 0; border-width: 1.5px 1.5px 0 0; }
+  .vf i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 1.5px 1.5px; }
+  .vf i:nth-child(4) { right: 0; bottom: 0; border-width: 0 1.5px 1.5px 0; }
+  @keyframes vfIn { from { opacity: 0; scale: 1.25; } }
+  .hud { position: absolute; z-index: 4; inset: clamp(5.5rem, 11vh, 7rem) calc(var(--pad) + 1.4rem) clamp(2.4rem, 6vh, 4rem); pointer-events: none; color: var(--paper); text-shadow: 0 1px 12px rgb(0 0 0 / .35); }
+  .hud > * { position: absolute; animation: hudIn 900ms var(--ease-out) 1900ms both; }
+  @keyframes hudIn { from { opacity: 0; translate: 0 8px; } }
+  .tl { left: 0; top: 0; display: flex; align-items: center; gap: .55rem; }
+  .rec { width: .55rem; height: .55rem; border-radius: 50%; background: var(--safelight); animation: blink 1.2s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  .tr { right: 0; top: 0; text-align: right; line-height: 1.7; }
+  .tag { left: 0; bottom: 0; max-width: 30ch; font-size: clamp(1rem, 1.3vw, 1.2rem); line-height: 1.45; }
+  .tag em { font-family: var(--serif); font-size: 1.35em; }
+  .br { right: 0; bottom: 0; }
+  .cue { left: 50%; bottom: 0; translate: -50% 0; pointer-events: auto; display: grid; justify-items: center; gap: .6rem; min-height: 44px; padding: .2rem .5rem; }
+  .cue i { width: 1px; height: 2.6rem; background: linear-gradient(var(--paper), transparent); transform-origin: top; animation: drip 2s var(--ease-in-out) infinite; }
+  @keyframes drip { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+  @media (max-width: 720px) {
+    .plate img { object-position: 42% 60%; }
+    .name { font-size: 34vw; top: 46%; }
+    .tr { display: none; }
+    .tag { max-width: 24ch; bottom: 3rem; }
+    .br { left: 0; right: auto; bottom: 0; }
+    .cue { left: auto; right: 0; translate: none; }
   }
 
-  /* one orchestrated moment: the title settles in on load */
-  @media (prefers-reduced-motion: no-preference) {
-    .word, .kicker, .sub { animation: settle 1.6s cubic-bezier(.2,.7,.2,1) both; }
-    .kicker { animation-delay: .2s; }
-    .sub { animation-delay: .5s; }
-    @keyframes settle { from { opacity: 0; letter-spacing: 0.08em; } to { opacity: 1; } }
+  /* ---------- intro ---------- */
+  .intro-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 30%); gap: clamp(2.5rem, 6vw, 6rem); align-items: start; }
+  .statement { font-family: var(--serif); font-size: clamp(2rem, 4.1vw, 3.9rem); line-height: 1.08; letter-spacing: -0.012em; text-wrap: pretty; }
+  .statement :global(.w) { color: rgb(239 232 220 / .2); transition: color 400ms ease; }
+  .statement :global(.w.lit) { color: var(--paper); }
+  .statement :global(.w.hot) { color: var(--safelight); font-style: italic; }
+  .card-id { position: sticky; top: 6rem; display: grid; gap: 1.4rem; }
+  .portrait { aspect-ratio: 4 / 5; }
+  .facts { margin: 0; display: grid; }
+  .facts div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; padding: .85rem 0; border-top: 1px solid var(--line); }
+  .facts dd { margin: 0; }
+  @media (max-width: 900px) { .intro-grid { grid-template-columns: 1fr; } .card-id { position: static; max-width: 420px; } }
+
+  /* ---------- rooms ---------- */
+  .room-list { border-top: 1px solid var(--line); }
+  .room {
+    display: grid; grid-template-columns: 1fr auto 3.2rem; align-items: center; gap: 1.5rem;
+    padding: clamp(1.4rem, 3vw, 2.4rem) 0; border-bottom: 1px solid var(--line); position: relative;
+  }
+  .room .rn { font-family: var(--serif); font-size: clamp(3rem, 9vw, 8.5rem); line-height: .9; letter-spacing: -0.03em; transition: translate 600ms var(--ease-out); }
+  .room .rn em { color: var(--fog); font-size: .45em; letter-spacing: 0; transition: color 300ms ease; }
+  .room .go { width: 3.2rem; height: 3.2rem; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; transition: background 300ms ease, color 300ms ease, rotate 500ms var(--ease-out), border-color 300ms ease; }
+  .room .go :global(svg) { width: 1.2rem; height: 1.2rem; }
+  .room .thumb { display: none; }
+  .room::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--safelight); transform: scaleX(0); transform-origin: left; transition: transform 700ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    .room:hover .rn { translate: 1.5rem 0; }
+    .room:hover .rn em { color: var(--safelight); }
+    .room:hover .go { background: var(--safelight); color: var(--ink); border-color: var(--safelight); rotate: -45deg; }
+    .room:hover::after { transform: scaleX(1); }
+  }
+  .room:active .go { scale: .94; }
+  .preview { position: fixed; left: 0; top: 0; z-index: 5; width: clamp(220px, 20vw, 320px); aspect-ratio: 4 / 5; pointer-events: none; border-radius: var(--r); overflow: hidden; opacity: 0; scale: .85; transition: opacity 260ms ease, scale 400ms var(--ease-out); }
+  .preview.on { opacity: 1; scale: 1; }
+  .preview img { width: 100%; height: 100%; object-fit: cover; }
+  @media (max-width: 720px) {
+    .room { grid-template-columns: 1fr auto; gap: .6rem 1rem; }
+    .room .meta { grid-column: 1; grid-row: 2; }
+    .room .go { grid-column: 2; grid-row: 1 / 3; }
   }
 
-  .about { position: relative; padding: 6rem 0 5rem; font-size: var(--step-1); line-height: 1.55; isolation: isolate; overflow: hidden; }
-  .wash {
-    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1;
-    opacity: .22; filter: grayscale(.4);
-    -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
-            mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
-  }
-  .about-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 3rem; align-items: center; }
-  .about p { max-width: 34em; }
-  /* three prints laid over each other, the back ones fading out */
-  .prints { position: relative; height: 460px; }
-  .prints img { position: absolute; object-fit: cover; border: 8px solid #efe9dc; box-shadow: 0 24px 50px -20px rgba(0,0,0,.8); }
-  .p1 { width: 52%; aspect-ratio: 3 / 4; left: 2%; top: 4%; transform: rotate(-5deg); opacity: .55; }
-  .p2 { width: 62%; aspect-ratio: 4 / 3; right: 0; top: 0; transform: rotate(3deg); opacity: .8; }
-  .p3 { width: 46%; aspect-ratio: 3 / 4; left: 30%; bottom: 0; transform: rotate(-1.5deg); }
-  @media (max-width: 860px) {
-    .about-grid { grid-template-columns: 1fr; }
-    .prints { height: 340px; }
-  }
+  /* ---------- tally ---------- */
+  .tally { padding-block: clamp(4rem, 8vw, 7rem); border-block: 1px solid var(--line); }
+  .tally-grid { margin: 2.2rem 0 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+  .tally-grid div { padding: 0 1.5rem; border-left: 1px solid var(--line); display: grid; gap: .6rem; }
+  .tally-grid div:first-child { border-left: 0; padding-left: 0; }
+  .tally-grid dt { color: var(--fog); font-size: .95rem; }
+  .tally-grid dd { margin: 0; font-size: clamp(3rem, 7vw, 6.5rem); font-variant-numeric: tabular-nums; }
+  @media (max-width: 820px) { .tally-grid { grid-template-columns: 1fr 1fr; row-gap: 2.5rem; } .tally-grid div:nth-child(3) { border-left: 0; padding-left: 0; } }
 
-  /* a strip of 35mm film running edge to edge */
-  .film { margin-top: 2rem; background: #0e0f0f; padding: 22px 0; position: relative; }
-  .film::before, .film::after {
-    content: ''; position: absolute; left: 0; right: 0; height: 10px;
-    background: repeating-linear-gradient(90deg, transparent 0 10px, #d9d2c2 10px 22px, transparent 22px 34px);
-    opacity: .55;
-  }
-  .film::before { top: 6px; } .film::after { bottom: 6px; }
-  .film { overflow: hidden; }
-  .reel { display: flex; width: max-content; }
-  .film ul { list-style: none; margin: 0; padding: 0 6px; display: flex; gap: 12px; }
-  .film img { cursor: zoom-in; }
-  /* the reel runs on its own; hover or focus holds it still */
-  @media (prefers-reduced-motion: no-preference) {
-    .reel { animation: reel 70s linear infinite; }
-    .film:hover .reel, .film:focus-within .reel { animation-play-state: paused; }
-    @keyframes reel { to { transform: translateX(-50%); } }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .film { overflow-x: auto; }
-    .film ul[aria-hidden] { display: none; }
-  }
-  .film li { flex: 0 0 auto; }
-  .film img { height: 240px; width: auto; aspect-ratio: 3 / 4; object-fit: cover; filter: sepia(.18) contrast(1.05); opacity: .9; transition: opacity .3s; }
-  .film li:hover img, .film img:focus-visible { opacity: 1; filter: none; }
-  .film img:focus-visible { outline-offset: -3px; }
+  /* ---------- next trip pass ---------- */
+  .next-grid { display: grid; grid-template-columns: 1fr minmax(320px, 520px); gap: clamp(2.5rem, 6vw, 6rem); align-items: center; }
+  .next-grid .lede { margin: 1.6rem 0 2.2rem; }
+  .pass { background: var(--paper); color: var(--ink); border-radius: var(--r-lg); padding: 1.6rem; display: grid; gap: 1.6rem; position: relative; rotate: 2deg; box-shadow: 0 30px 60px -20px rgb(0 0 0 / .6); transition: rotate 700ms var(--ease-out); }
+  @media (hover: hover) { .pass:hover { rotate: 0deg; } }
+  .pass::before, .pass::after { content: ''; position: absolute; top: 62%; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); }
+  .pass::before { left: -11px; } .pass::after { right: -11px; }
+  .pass-top { display: flex; justify-content: space-between; padding-bottom: 1rem; border-bottom: 1px dashed var(--line-paper); }
+  .pass-route { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem; }
+  .pass-route > div { display: grid; }
+  .pass-route .r { text-align: right; }
+  .code { font-size: clamp(3rem, 6vw, 4.6rem); line-height: .9; }
+  .plane { color: var(--fog-2); width: 100%; }
+  .plane .jet { color: var(--safelight); animation: fly 3.2s var(--ease-in-out) infinite; }
+  @keyframes fly { from { transform: translateX(-56px); } to { transform: translateX(56px); } }
+  .pass-clock { display: grid; grid-template-columns: repeat(4, 1fr); border-block: 1px dashed var(--line-paper); padding: 1.1rem 0; }
+  .pass-clock div { display: grid; justify-items: center; gap: .2rem; }
+  .pass-clock .display { font-size: clamp(2.2rem, 4vw, 3.4rem); line-height: 1; }
+  .pass-clock :global(.tick) { animation: tick 380ms var(--ease-out); }
+  @keyframes tick { from { opacity: .2; transform: translateY(-30%); filter: blur(3px); } }
+  .pass-foot { display: grid; grid-template-columns: auto 1fr; gap: .2rem 1rem; align-items: end; }
+  .barcode { grid-column: 1 / -1; width: 100%; height: 36px; fill: var(--ink); margin-top: .6rem; }
+  @media (max-width: 900px) { .next-grid { grid-template-columns: 1fr; } .pass { rotate: 0deg; } }
 
-  .lately { margin-top: 3.5rem; }
-  .lately h2 { font-size: var(--step-2); margin-bottom: 1.25rem; }
-  .lately dl {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-    margin: 0;
-    border-top: 1px solid var(--line);
+  /* ---------- contact sheet ---------- */
+  .sheet { overflow: clip; }
+  .sheet-side { display: grid; gap: 1.2rem; justify-items: start; max-width: 36ch; }
+  .strips { display: grid; gap: clamp(1rem, 2.5vw, 2rem); }
+  .strip { background: #171411; color: #c9a15a; padding: .35rem clamp(.5rem, 1.4vw, 1rem); border-radius: 2px; box-shadow: 0 1px 0 rgb(0 0 0 / .1), 0 18px 30px -24px rgb(0 0 0 / .5); }
+  .strip:nth-child(2) { rotate: -.4deg; } .strip:nth-child(3) { rotate: .3deg; }
+  .edge { display: flex; justify-content: space-around; font-size: .6rem; letter-spacing: .14em; padding: .25rem 0; opacity: .85; background-image: radial-gradient(circle at 50% 50%, var(--paper) 0 2.6px, transparent 3px); background-size: 18px 100%; background-repeat: repeat-x; background-position: center; color: transparent; position: relative; height: 18px; }
+  .edge span { color: #c9a15a; background: #171411; padding: 0 .4rem; line-height: 18px; }
+  .frames { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(.4rem, 1vw, .8rem); padding: .3rem 0; }
+  .cell { position: relative; }
+  .shot { display: block; width: 100%; position: relative; }
+  .shot .frame { display: block; aspect-ratio: 3 / 2; border-radius: 1px; }
+  .shot .frame :global(img) { transition: scale 700ms var(--ease-out), filter 400ms ease; }
+  .mark { position: absolute; inset: -12% -8%; width: 116%; height: 124%; pointer-events: none; overflow: visible; }
+  .mark path { fill: none; stroke: var(--grease); stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 520ms var(--ease-out), opacity 80ms linear; }
+  .shot:focus-visible .mark path { stroke-dashoffset: 0; opacity: 1; }
+  @media (hover: hover) and (pointer: fine) {
+    .shot:hover .mark path { stroke-dashoffset: 0; opacity: 1; }
+    .shot:hover .frame :global(img) { scale: 1.03; }
+    .frames:has(.shot:hover) .shot:not(:hover) .frame :global(img) { filter: grayscale(.8) brightness(.7); }
   }
-  .lately dl > div { padding: 1rem 1.5rem 1rem 0; border-bottom: 1px solid var(--line); }
-  .lately dt { font-family: var(--font-ui); font-size: var(--step--1); color: var(--muted); margin-bottom: 0.25rem; }
-  .lately dd { margin: 0; font-size: var(--step-1); }
-  .lately cite { font-style: italic; }
-  .lately a { text-decoration: none; }
-  .lately a:hover { text-decoration: underline; }
+  .fno { position: absolute; left: .2rem; bottom: -1.05rem; font-size: .6rem; color: #c9a15a; }
+  @media (max-width: 700px) { .frames { grid-template-columns: repeat(2, 1fr); } .edge span:nth-child(n+3) { display: none; } }
 
+  /* ---------- close ---------- */
+  .close-in { display: grid; gap: 3rem; justify-items: start; }
+  .close h2 { font-size: clamp(3.2rem, 9.5vw, 9.5rem); max-width: 14ch; }
+  .close h2 :global(em) { color: var(--safelight); }
+  .close-btns { display: flex; flex-wrap: wrap; gap: .8rem; }
 </style>
+
+<script>
+  import { gsap, ScrollTrigger, reduced, scrollTo } from '../scripts/motion';
+
+  // developing label, then ready
+  const dev = document.querySelector<HTMLElement>('[data-develop]');
+  if (dev) setTimeout(() => (dev.textContent = 'Frame 01 · developed'), reduced ? 0 : 2900);
+
+  // live clock in West Lafayette
+  const clock = document.querySelector<HTMLElement>('[data-clock]');
+  const tf = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Indiana/Indianapolis' });
+  const tickClock = () => clock && (clock.textContent = tf.format(new Date()));
+  tickClock();
+  setInterval(tickClock, 15000);
+
+  document.querySelector('[data-cue]')?.addEventListener('click', () => scrollTo(document.getElementById('intro')!));
+
+  // cover parallax: photo drifts slower than the name, which slips under her
+  if (!reduced) {
+    gsap.to('[data-plate]', { yPercent: 18, scale: 1.06, ease: 'none', scrollTrigger: { trigger: '.cover', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to('[data-name]', { yPercent: -40, opacity: 0.15, ease: 'none', scrollTrigger: { trigger: '.cover', start: 'top top', end: 'bottom top', scrub: true } });
+  }
+
+  // statement: words light up as the reader moves through it
+  const st = document.querySelector<HTMLElement>('[data-highlight]');
+  if (st) {
+    const hot = new Set(['books', 'places', 'coffee', 'photos']);
+    const words = (st.textContent ?? '').trim().split(/\s+/);
+    st.innerHTML = words.map((w) => `<span class="w${hot.has(w.replace(/[^a-z]/gi, '').toLowerCase()) ? ' hotword' : ''}">${w}</span>`).join(' ');
+    const spans = Array.from(st.querySelectorAll<HTMLElement>('.w'));
+    if (reduced) spans.forEach((s) => s.classList.add('lit'));
+    else ScrollTrigger.create({
+      trigger: st, start: 'top 80%', end: 'bottom 45%', scrub: true,
+      onUpdate: (self) => {
+        const n = Math.round(self.progress * spans.length);
+        spans.forEach((s, i) => { s.classList.toggle('lit', i < n); s.classList.toggle('hot', i < n && s.classList.contains('hotword')); });
+      },
+    });
+  }
+
+  // rooms: a photo follows the pointer
+  const pv = document.querySelector<HTMLElement>('.preview');
+  if (pv && matchMedia('(hover: hover) and (pointer: fine)').matches && !reduced) {
+    const img = pv.querySelector('img')!;
+    const xTo = gsap.quickTo(pv, 'x', { duration: 0.7, ease: 'power3' });
+    const yTo = gsap.quickTo(pv, 'y', { duration: 0.7, ease: 'power3' });
+    const rTo = gsap.quickTo(pv, 'rotation', { duration: 0.9, ease: 'power3' });
+    let lx = 0;
+    document.querySelectorAll<HTMLElement>('.room').forEach((a) => {
+      a.addEventListener('pointerenter', () => { img.src = a.dataset.img!; pv.classList.add('on'); });
+      a.addEventListener('pointerleave', () => pv.classList.remove('on'));
+      a.addEventListener('pointermove', (e) => { xTo(e.clientX - pv.offsetWidth / 2 + 120); yTo(e.clientY - pv.offsetHeight / 2); rTo(gsap.utils.clamp(-10, 10, (e.clientX - lx) * 0.6)); lx = e.clientX; });
+    });
+  }
+
+  // countdown to the next trip
+  const pass = document.querySelector<HTMLElement>('[data-countdown]');
+  if (pass) {
+    const end = new Date(pass.dataset.countdown!).getTime();
+    const units = ['days', 'hrs', 'min', 'sec'].map((u) => pass.querySelector<HTMLElement>(`[data-unit="${u}"]`)!);
+    const run = () => {
+      let d = Math.max(0, end - Date.now()) / 1000;
+      const vals = [Math.floor(d / 86400), Math.floor((d % 86400) / 3600), Math.floor((d % 3600) / 60), Math.floor(d % 60)];
+      vals.forEach((v, i) => {
+        const s = String(v).padStart(2, '0');
+        if (units[i].textContent !== s) { units[i].textContent = s; if (!reduced) { units[i].classList.remove('tick'); void units[i].offsetWidth; units[i].classList.add('tick'); } }
+      });
+    };
+    run();
+    setInterval(run, 1000);
+  }
+
+  // shuffle the contact sheet, animating each frame from its old spot (FLIP)
+  const cells = () => Array.from(document.querySelectorAll<HTMLElement>('[data-strips] .cell'));
+  document.querySelector('[data-shuffle]')?.addEventListener('click', () => {
+    const list = cells();
+    const shots = list.map((c) => c.querySelector<HTMLElement>('.shot')!);
+    const first = new Map(shots.map((s) => [s, s.getBoundingClientRect()]));
+    const order = [...shots].sort(() => Math.random() - 0.5);
+    list.forEach((c, i) => c.prepend(order[i]));
+    if (reduced) return;
+    order.forEach((s, i) => {
+      const a = first.get(s)!, b = s.getBoundingClientRect();
+      gsap.fromTo(s, { x: a.left - b.left, y: a.top - b.top, scale: a.width / b.width, rotation: gsap.utils.random(-6, 6) }, { x: 0, y: 0, scale: 1, rotation: 0, duration: 0.9, ease: 'expo.out', delay: i * 0.025 });
+    });
+  });
+</script>

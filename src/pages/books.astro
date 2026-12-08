@@ -1,0 +1,421 @@
+---
+import Base from '../layouts/Base.astro';
+import Img from '../components/Img.astro';
+import Icon from '../components/Icon.astro';
+import Marquee from '../components/Marquee.astro';
+import { books, ratings, seriesLabel, spoilerNote } from '../data/books';
+
+// spine colors by series: cloth, foil
+const cloth: Record<string, [string, string]> = {
+  'Throne of Glass': ['#6b4f24', '#f0cf86'],
+  'A Court of Thorns and Roses': ['#22304f', '#e9c7a0'],
+  'Crescent City': ['#5b1d24', '#f1b38e'],
+  'The Empyrean': ['#2a2521', '#ff8a54'],
+  'The Green Bone Saga': ['#184a42', '#bfe3c9'],
+};
+const standalone: [string, string] = ['#d9cfbd', '#3a2f25'];
+
+const seriesNames = [...new Set(books.filter((b) => b.series).map((b) => b.series!.name))];
+const groups = [
+  ...seriesNames.map((name) => ({ name, books: books.filter((b) => b.series?.name === name) })),
+  { name: 'Standalones', books: books.filter((b) => !b.series) },
+];
+const totalPages = books.reduce((s, b) => s + b.pages, 0);
+const byPages = [...books].sort((a, b) => b.pages - a.pages);
+const longest = byPages[0];
+const shortest = byPages[byPages.length - 1];
+const maxPages = longest.pages;
+const authors = [...new Set(books.map((b) => b.author))];
+const slugOf = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, '-');
+
+// what the drawer shows; sample text stays out of the public page
+const detail = books.map((b) => ({
+  slug: b.slug,
+  title: b.title,
+  author: b.author,
+  genre: b.genre,
+  pages: b.pages,
+  series: seriesLabel(b) ?? 'Standalone',
+  rating: b.rating ? ratings[b.rating] : null,
+  spoiler: spoilerNote(b) ?? null,
+  review: b.sample ? null : b.review ?? null,
+  colors: b.series ? cloth[b.series.name] ?? standalone : standalone,
+}));
+---
+<Base page="books" title="Books" description="Dhruti’s bookshelf: fantasy series, standalones and how she rates them.">
+  <section class="bhero">
+    <div class="wrap bhero-in">
+      <p class="mono muted rise">{books.length} books · {seriesNames.length} series · {authors.length} authors</p>
+      <h1 class="display title" data-split>The <em>shelf</em></h1>
+      <div class="bhero-foot">
+        <p class="lede rise" style="--d:300ms">Mostly fantasy, mostly series, mostly Sarah J. Maas. Pull a spine off the shelf to open it.</p>
+        <a class="btn rise" style="--d:400ms" href="#shelf" data-magnetic data-jump>Go to the shelf <Icon name="arrow" /></a>
+      </div>
+    </div>
+    <!-- a stack of the series, tipping over as you scroll -->
+    <div class="stack" aria-hidden="true" data-stack>
+      {seriesNames.map((n, i) => (
+        <span class="slab" style={`--c:${cloth[n][0]};--f:${cloth[n][1]};--i:${i}`}><span>{n}</span></span>
+      ))}
+    </div>
+  </section>
+
+  <Marquee items={authors.concat(['Fantasy, mostly', 'Series over standalones'])} speed={34} />
+
+  <!-- the shelf -->
+  <section class="sec shelf-sec" id="shelf" aria-labelledby="shelf-h">
+    <div class="wrap">
+      <div class="head-row">
+        <h2 class="h2" id="shelf-h" data-split>Every <em>spine</em></h2>
+        <p class="muted">Thickness is the real page count. Hover to pull one out, click to open it.</p>
+      </div>
+
+      <div class="controls">
+        <div class="tabs" role="tablist" aria-label="Filter by series" data-tabs>
+          <span class="pill" aria-hidden="true"></span>
+          <button role="tab" aria-selected="true" data-f="all">All</button>
+          {groups.map((g) => <button role="tab" aria-selected="false" data-f={slugOf(g.name)}>{g.name}</button>)}
+        </div>
+        <label class="search">
+          <Icon name="search" />
+          <span class="sr">Search books</span>
+          <input type="search" placeholder="Search a title or author" data-search autocomplete="off" />
+        </label>
+      </div>
+
+      <div class="shelves" data-shelves>
+        {groups.map((g) => (
+          <div class="shelf" data-group={slugOf(g.name)}>
+            <div class="spines">
+              {g.books.map((b, i) => {
+                const [c, f] = b.series ? cloth[b.series.name] ?? standalone : standalone;
+                return (
+                  <button
+                    class="spine"
+                    style={`--c:${c};--f:${f};--w:${Math.round(20 + b.pages / 14)}px;--h:${88 + ((i * 37) % 12)}%;--fs:${b.title.length > 24 ? 0.8 : b.title.length > 18 ? 0.9 : 1}`}
+                    data-book={b.slug}
+                    data-q={`${b.title} ${b.author} ${b.series?.name ?? ''}`.toLowerCase()}
+                    data-cursor="Open"
+                    aria-label={`${b.title} by ${b.author}, ${b.pages} pages`}
+                    aria-haspopup="dialog"
+                  >
+                    <span class="sp-n mono">{b.series ? (Number.isInteger(b.series.number) ? b.series.number : '½') : '·'}</span>
+                    <span class="sp-t">{b.title}</span>
+                    <span class="sp-a mono">{b.author.split(' ').pop()}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <div class="plank"><span class="mono">{g.name}</span><span class="mono muted">{g.books.length} {g.books.length === 1 ? 'book' : 'books'} · {g.books.reduce((s, b) => s + b.pages, 0).toLocaleString('en-US')} pages</span></div>
+          </div>
+        ))}
+        <p class="empty muted" data-empty hidden>Nothing on the shelf matches that. Try a series or an author.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- how she rates -->
+  <section class="sec paper scale-sec" aria-labelledby="scale-h">
+    <div class="wrap">
+      <div class="head-row">
+        <h2 class="h2" id="scale-h" data-split>How I <em>rate</em></h2>
+        <p class="muted">No stars. Five honest answers to “would you read it again?”</p>
+      </div>
+      <ol class="scale">
+        {Object.entries(ratings).map(([k, label], i) => (
+          <li class="step rise" style={`--d:${i * 80}ms;--i:${i}`}>
+            <span class="mono muted">{['Top shelf', 'Second pass', 'Worth it', 'Pushed through', 'Put it down'][i]}</span>
+            <span class="h3">{label}</span>
+            <span class="bar" aria-hidden="true"><i></i></span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- pages chart -->
+  <section class="sec chart-sec" aria-labelledby="chart-h">
+    <div class="wrap">
+      <div class="head-row">
+        <h2 class="h2" id="chart-h" data-split>By the <em>page</em></h2>
+        <dl class="mini">
+          <div><dt class="mono muted">Total</dt><dd class="display" data-count={totalPages}>{totalPages.toLocaleString('en-US')}</dd></div>
+          <div><dt class="mono muted">Longest</dt><dd>{longest.title}, {longest.pages}</dd></div>
+          <div><dt class="mono muted">Shortest</dt><dd>{shortest.title}, {shortest.pages}</dd></div>
+        </dl>
+      </div>
+      <ol class="bars" data-bars data-reveal>
+        {byPages.map((b) => {
+          const [c] = b.series ? cloth[b.series.name] ?? standalone : standalone;
+          return (
+            <li>
+              <span class="bt">{b.title}</span>
+              <span class="track"><span class="fill" style={`--v:${b.pages / maxPages};--c:${c === standalone[0] ? '#8d8270' : c}`}></span></span>
+              <span class="mono num">{b.pages}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  </section>
+
+  <!-- book to trip -->
+  <section class="sec pair-sec" aria-labelledby="pair-h">
+    <div class="wrap pair">
+      <a class="frame pair-img wipe" href="/travel#alaska" data-cursor="Alaska">
+        <Img src="/media/trips/alaska/snowfield" alt="Dhruti standing alone on a wide snowfield in Alaska" sizes="(max-width: 900px) 100vw, 50vw" />
+      </a>
+      <div class="pair-txt">
+        <h2 class="h2" id="pair-h" data-split>Alaska felt like <em>Terrasen</em></h2>
+        <p class="lede muted rise">Glaciers, fjords and low clouds over the mountains. If you’ve read Throne of Glass, you’ll see it in the photos.</p>
+        <a class="btn rise" href="/travel#alaska" data-magnetic>Open the Alaska roll <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- the drawer a spine opens into -->
+  <div class="scrim" data-scrim hidden></div>
+  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="d-title" data-drawer hidden>
+    <div class="d-cover" data-d-cover><span class="mono" data-d-series></span><span class="d-ct" data-d-ct></span><span class="mono" data-d-au></span></div>
+    <div class="d-body">
+      <p class="mono muted" data-d-meta></p>
+      <h2 class="h3" id="d-title" data-d-title></h2>
+      <p class="muted" data-d-author></p>
+      <div class="d-rate"><span class="mono muted">Verdict</span><span data-d-rating></span></div>
+      <div data-d-review></div>
+      <div class="spoil" data-d-spoil hidden>
+        <p class="mono muted" data-d-spoil-note></p>
+      </div>
+    </div>
+    <button class="d-x" data-d-close aria-label="Close book"><Icon name="close" /></button>
+  </aside>
+  <script type="application/json" id="book-data" set:html={JSON.stringify(detail)} />
+</Base>
+
+<style>
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- hero ---------- */
+  .bhero { min-height: 100svh; display: grid; align-items: end; padding-block: 8rem 4rem; position: relative; overflow: clip; }
+  .bhero-in { position: relative; z-index: 2; }
+  .title { font-size: clamp(6rem, 22vw, 22rem); margin: 1rem 0 2rem; letter-spacing: -0.045em; line-height: .8; }
+  .title :global(em) { color: var(--safelight); }
+  .bhero-foot { display: flex; justify-content: space-between; align-items: end; gap: 2rem; flex-wrap: wrap; }
+  .stack { position: absolute; right: var(--pad); top: 6.5rem; width: min(42vw, 540px); display: grid; gap: 6px; z-index: 1; perspective: 900px; }
+  .slab { display: flex; align-items: center; justify-content: space-between; height: clamp(42px, 4.6vw, 56px); padding: 0 1.4rem; background: var(--c); color: var(--f); border-radius: 3px; font-family: var(--serif); font-size: clamp(1.1rem, 1.8vw, 1.6rem); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .06), 0 12px 24px -16px rgb(0 0 0 / .8); translate: calc(var(--i) * -14px + 30px) 0; rotate: calc((var(--i) - 2) * 1.2deg); animation: slabIn 1200ms var(--ease-out) both; animation-delay: calc(400ms + var(--i) * 90ms); }
+  .slab::after { content: ''; width: 2.2rem; height: 1px; background: var(--f); opacity: .6; box-shadow: 0 5px 0 var(--f); }
+  @keyframes slabIn { from { opacity: 0; translate: 120% 0; rotate: 12deg; } }
+  @media (max-width: 900px) { .stack { position: relative; right: auto; top: auto; width: 100%; margin-top: 3rem; padding-inline: var(--pad); order: 2; } .bhero { align-items: start; padding-top: 7rem; } }
+
+  /* ---------- controls ---------- */
+  .controls { display: flex; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; margin-bottom: 2.5rem; }
+  .tabs { position: relative; display: flex; flex-wrap: wrap; gap: .25rem; padding: .3rem; border: 1px solid var(--line); border-radius: 999px; }
+  .tabs button { position: relative; z-index: 1; min-height: 44px; padding: 0 1rem; border-radius: 999px; font-size: .9rem; color: var(--fog); transition: color 260ms ease; white-space: nowrap; }
+  .tabs button[aria-selected='true'] { color: var(--ink); }
+  @media (hover: hover) { .tabs button:not([aria-selected='true']):hover { color: var(--paper); } }
+  .tabs .pill { position: absolute; z-index: 0; left: 0; top: 0; border-radius: 999px; background: var(--paper); transition: transform 420ms var(--ease-out), width 420ms var(--ease-out), height 420ms var(--ease-out); }
+  .search { display: flex; align-items: center; gap: .6rem; min-height: 50px; padding: 0 1.1rem; border: 1px solid var(--line); border-radius: 999px; min-width: min(100%, 320px); transition: border-color 200ms ease; }
+  .search:focus-within { border-color: var(--safelight); }
+  .search :global(svg) { width: 18px; height: 18px; color: var(--fog); flex: none; }
+  .search input { background: none; border: 0; outline: 0; width: 100%; font-size: .95rem; }
+  .search input::placeholder { color: var(--fog); }
+  @media (max-width: 720px) { .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; } .tabs::-webkit-scrollbar { display: none; } }
+
+  /* ---------- shelves ---------- */
+  .shelves { display: flex; flex-wrap: wrap; align-items: end; row-gap: 3.5rem; }
+  .shelf { flex: 1 1 auto; min-width: 200px; max-width: 100%; padding-right: clamp(1rem, 2.5vw, 2.5rem); transition: opacity 400ms ease; }
+  .shelf[hidden] { display: none; }
+  .spines { display: flex; align-items: end; gap: 3px; height: clamp(230px, 28vw, 340px); padding-inline: .5rem; overflow-x: auto; overflow-y: visible; scrollbar-width: none; padding-top: 30px; }
+  .spines::-webkit-scrollbar { display: none; }
+  .spine {
+    flex: none; position: relative; width: var(--w); height: var(--h); background: var(--c); color: var(--f);
+    border-radius: 3px 3px 1px 1px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: .8rem 0 .7rem;
+    background-image: linear-gradient(90deg, rgb(0 0 0 / .28), rgb(255 255 255 / .07) 18%, transparent 40%, rgb(0 0 0 / .22));
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .05);
+    transform-origin: bottom center;
+    transition: translate 420ms var(--ease-out), rotate 420ms var(--ease-out), opacity 300ms ease, filter 300ms ease;
+    animation: spineIn 900ms var(--ease-out) both; animation-delay: calc(var(--k, 0) * 40ms);
+  }
+  @keyframes spineIn { from { translate: 0 30px; opacity: 0; } }
+  .spine::before, .spine::after { content: ''; position: absolute; left: 4px; right: 4px; height: 1px; background: var(--f); opacity: .5; }
+  .spine::before { top: 2.6rem; } .spine::after { bottom: 2.4rem; }
+  .sp-n { font-size: .68rem; }
+  .sp-t { writing-mode: vertical-rl; rotate: 180deg; font-family: var(--serif); font-size: calc(clamp(.95rem, 1.2vw, 1.15rem) * var(--fs, 1)); line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: calc(100% - 6rem); }
+  .sp-a { font-size: .55rem; writing-mode: vertical-rl; rotate: 180deg; opacity: .8; }
+  .spine.dim { opacity: .18; filter: grayscale(1); }
+  .spine:focus-visible { translate: 0 -22px; }
+  .spine:active { scale: .98; }
+  @media (hover: hover) and (pointer: fine) {
+    .spine:hover { translate: 0 -26px; rotate: -3deg; }
+    .spine:hover + .spine { rotate: 3deg; translate: 4px 0; }
+  }
+  .plank { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1rem; padding: .9rem .5rem 0; margin-right: calc(-1 * clamp(1rem, 2.5vw, 2.5rem)); border-top: 10px solid var(--ink-3); box-shadow: 0 -1px 0 var(--line); flex-wrap: wrap; }
+  .empty { padding: 3rem 0; font-size: 1.1rem; }
+
+  /* ---------- rating scale ---------- */
+  .scale { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line-paper); }
+  .step { display: grid; gap: .8rem; padding: 1.6rem 1.2rem 0 0; border-left: 1px solid var(--line-paper); padding-left: 1.2rem; }
+  .step:first-child { border-left: 0; padding-left: 0; }
+  .step .bar { height: 6px; border-radius: 99px; background: var(--paper-2); overflow: hidden; }
+  .step .bar i { display: block; height: 100%; width: calc((5 - var(--i)) * 20%); background: var(--ink); border-radius: inherit; transform: scaleX(0); transform-origin: left; transition: transform 1200ms var(--ease-out) calc(300ms + var(--i) * 90ms); }
+  .step:first-child .bar i { background: var(--safelight); }
+  .step.in .bar i { transform: none; }
+  @media (max-width: 820px) { .scale { grid-template-columns: 1fr; } .step { border-left: 0; padding-left: 0; padding-bottom: 1.2rem; border-bottom: 1px solid var(--line-paper); } }
+
+  /* ---------- pages chart ---------- */
+  .mini { margin: 0; display: grid; grid-template-columns: repeat(3, auto); gap: 2.5rem; }
+  .mini div { display: grid; gap: .3rem; }
+  .mini dd { margin: 0; }
+  .mini .display { font-size: 3rem; line-height: 1; }
+  .bars { display: grid; gap: .35rem; }
+  .bars li { display: grid; grid-template-columns: minmax(10rem, 17rem) 1fr 3.2rem; gap: 1.2rem; align-items: center; padding: .25rem 0; border-radius: 2px; transition: background 200ms ease; }
+  .bt { font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--fog); transition: color 200ms ease; }
+  .track { height: 12px; background: var(--ink-2); border-radius: 2px; overflow: hidden; }
+  .fill { display: block; height: 100%; width: calc(var(--v) * 100%); background: var(--c); border-radius: 2px; transform: scaleX(0); transform-origin: left; transition: transform 1400ms var(--ease-out); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
+  .bars.in .fill { transform: none; }
+  .bars li .num { text-align: right; color: var(--fog); }
+  @media (hover: hover) { .bars li:hover .bt, .bars li:hover .num { color: var(--paper); } .bars li:hover .fill { background: var(--safelight); } }
+  @media (max-width: 720px) { .bars li { grid-template-columns: 1fr 3rem; } .track { grid-column: 1 / -1; grid-row: 2; } .mini { grid-template-columns: 1fr 1fr; gap: 1.5rem; } }
+
+  /* ---------- pairing ---------- */
+  .pair { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  .pair-img { aspect-ratio: 4 / 5; display: block; }
+  .pair-txt { display: grid; gap: 1.6rem; justify-items: start; }
+  .pair-txt :global(em) { color: var(--safelight); }
+  @media (max-width: 900px) { .pair { grid-template-columns: 1fr; } }
+
+  /* ---------- drawer ---------- */
+  .scrim { position: fixed; inset: 0; z-index: 130; background: rgb(8 7 6 / .6); opacity: 0; transition: opacity 300ms ease; }
+  .scrim.open { opacity: 1; }
+  .drawer {
+    position: fixed; z-index: 131; top: .75rem; right: .75rem; bottom: .75rem; width: min(560px, calc(100vw - 1.5rem));
+    background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: auto;
+    transform: translateX(calc(100% + 1rem)); transition: transform 500ms var(--ease-drawer);
+    display: grid; grid-template-rows: auto 1fr; overscroll-behavior: contain;
+  }
+  .drawer.open { transform: none; }
+  .d-cover { height: 220px; background: var(--c, #333); color: var(--f, #fff); display: grid; align-content: space-between; justify-items: center; padding: 1.4rem; text-align: center; background-image: linear-gradient(90deg, rgb(0 0 0 / .25), transparent 30%, transparent 70%, rgb(0 0 0 / .25)); }
+  .d-ct { font-family: var(--serif); font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1; max-width: 16ch; }
+  .d-body { padding: 1.8rem; display: grid; gap: 1rem; align-content: start; }
+  .d-rate { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; border-block: 1px solid var(--line); margin-top: .5rem; }
+  .d-rate [data-d-rating] { font-family: var(--serif); font-size: 1.5rem; }
+  .d-body :global(h3) { font-family: var(--mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--fog); font-weight: 400; margin-top: .6rem; }
+  .spoil { border: 1px dashed var(--line); border-radius: var(--r); padding: 1rem; }
+  .d-x { position: absolute; top: 1rem; right: 1rem; width: 44px; height: 44px; border-radius: 50%; background: rgb(0 0 0 / .35); display: grid; place-items: center; transition: transform 160ms var(--ease-out); }
+  .d-x:active { transform: scale(.94); }
+  .d-x :global(svg) { width: 18px; height: 18px; }
+</style>
+
+<script>
+  import { gsap, reduced, lenis, scrollTo } from '../scripts/motion';
+
+  document.querySelector('[data-jump]')?.addEventListener('click', (e) => { e.preventDefault(); scrollTo(document.getElementById('shelf')!); });
+
+  // hero stack tips as you scroll away
+  if (!reduced) {
+    gsap.to('[data-stack]', { yPercent: 40, rotation: 6, opacity: 0.25, ease: 'none', scrollTrigger: { trigger: '.bhero', start: 'top top', end: 'bottom top', scrub: true } });
+  }
+  document.querySelectorAll<HTMLElement>('.spine').forEach((s, i) => s.style.setProperty('--k', String(i % 12)));
+
+  // tabs with a sliding pill
+  const tabs = document.querySelector<HTMLElement>('[data-tabs]')!;
+  const pill = tabs.querySelector<HTMLElement>('.pill')!;
+  const tabBtns = Array.from(tabs.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+  const movePill = (b: HTMLElement) => {
+    pill.style.width = b.offsetWidth + 'px';
+    pill.style.height = b.offsetHeight + 'px';
+    pill.style.transform = `translate(${b.offsetLeft}px, ${b.offsetTop}px)`;
+  };
+  const shelves = Array.from(document.querySelectorAll<HTMLElement>('[data-group]'));
+  const search = document.querySelector<HTMLInputElement>('[data-search]')!;
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+  let filter = 'all';
+  const apply = () => {
+    const q = search.value.trim().toLowerCase();
+    let shown = 0;
+    shelves.forEach((sh) => {
+      const inGroup = filter === 'all' || sh.dataset.group === filter;
+      let hits = 0;
+      sh.querySelectorAll<HTMLElement>('.spine').forEach((sp) => {
+        const m = !q || sp.dataset.q!.includes(q);
+        sp.classList.toggle('dim', !m);
+        if (m) hits++;
+      });
+      sh.hidden = !inGroup || hits === 0;
+      if (!sh.hidden) shown++;
+    });
+    empty.hidden = shown > 0;
+  };
+  tabBtns.forEach((b) => b.addEventListener('click', () => {
+    tabBtns.forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+    movePill(b);
+    filter = b.dataset.f!;
+    apply();
+  }));
+  tabs.addEventListener('keydown', (e) => {
+    const i = tabBtns.indexOf(document.activeElement as HTMLButtonElement);
+    if (i < 0 || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+    const n = tabBtns[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabBtns.length) % tabBtns.length];
+    n.focus(); n.click();
+  });
+  search.addEventListener('input', apply);
+  const settle = () => movePill(tabBtns.find((b) => b.getAttribute('aria-selected') === 'true')!);
+  settle();
+  addEventListener('resize', settle);
+  document.fonts?.ready.then(settle);
+
+  // drawer
+  const data: any[] = JSON.parse(document.getElementById('book-data')!.textContent!);
+  const drawer = document.querySelector<HTMLElement>('[data-drawer]')!;
+  const scrim = document.querySelector<HTMLElement>('[data-scrim]')!;
+  const $ = (k: string) => drawer.querySelector<HTMLElement>(`[data-d-${k}]`)!;
+  let opener: HTMLElement | null = null;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const open = (slug: string, from: HTMLElement) => {
+    const b = data.find((x) => x.slug === slug);
+    if (!b) return;
+    opener = from;
+    const cover = $('cover');
+    cover.style.setProperty('--c', b.colors[0]);
+    cover.style.setProperty('--f', b.colors[1]);
+    $('series').textContent = b.series;
+    $('ct').textContent = b.title;
+    $('au').textContent = b.author;
+    $('meta').textContent = `${b.genre} · ${b.pages} pages`;
+    $('title').textContent = b.title;
+    $('author').textContent = `by ${b.author}`;
+    $('rating').textContent = b.rating ?? 'Not rated yet';
+    const r = b.review;
+    let html = '';
+    if (r) {
+      if (r.worked?.length) html += `<h3>What worked</h3>${r.worked.map((p: string) => `<p>${esc(p)}</p>`).join('')}`;
+      if (r.didnt?.length) html += `<h3>What didn’t</h3>${r.didnt.map((p: string) => `<p>${esc(p)}</p>`).join('')}`;
+      if (r.line) html += `<h3>A line I kept</h3><p class="serif-it">“${esc(r.line)}”</p>`;
+      if (r.whoFor) html += `<h3>Hand it to</h3><p>${esc(r.whoFor)}</p>`;
+    } else html = `<p class="muted">The full review isn’t written yet. The verdict comes first, then the notes.</p>`;
+    $('review').innerHTML = html;
+    $('spoil').hidden = !b.spoiler;
+    $('spoil-note').textContent = b.spoiler ?? '';
+    drawer.hidden = false; scrim.hidden = false;
+    requestAnimationFrame(() => { drawer.classList.add('open'); scrim.classList.add('open'); });
+    lenis?.stop();
+    drawer.querySelector<HTMLElement>('[data-d-close]')!.focus();
+  };
+  const close = () => {
+    drawer.classList.remove('open'); scrim.classList.remove('open');
+    lenis?.start();
+    setTimeout(() => { drawer.hidden = true; scrim.hidden = true; }, reduced ? 0 : 500);
+    opener?.focus();
+  };
+  document.querySelectorAll<HTMLElement>('[data-book]').forEach((s) => s.addEventListener('click', () => open(s.dataset.book!, s)));
+  scrim.addEventListener('click', close);
+  drawer.querySelector('[data-d-close]')!.addEventListener('click', close);
+  addEventListener('keydown', (e) => {
+    if (drawer.hidden) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'Tab') {
+      const f = Array.from(drawer.querySelectorAll<HTMLElement>('button, a[href]')).filter((x) => !x.closest('[hidden]'));
+      if (f.length === 1) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+</script>

@@ -1,0 +1,410 @@
+---
+import Base from '../layouts/Base.astro';
+import Img from '../components/Img.astro';
+import Icon from '../components/Icon.astro';
+import dims from '../data/dims.json';
+import { trips } from '../data/trips';
+import { worldMap, tripMap, tripMiles, routeStops } from '../lib/geo';
+
+const world = worldMap(trips, 1000);
+// crop the world to the part with routes on it
+const xs = [...world.markers.map((m) => m.x), world.home.x];
+const ys = [...world.markers.map((m) => m.y), world.home.y];
+const cx0 = Math.max(0, Math.min(...xs) - 90), cx1 = Math.min(world.width, Math.max(...xs) + 330);
+const vbW = cx1 - cx0, vbH = Math.round(vbW * 0.42);
+const cy0 = Math.max(0, Math.round((Math.min(...ys) + Math.max(...ys)) / 2 - vbH / 2));
+const vb = `${Math.round(cx0)} ${cy0} ${Math.round(vbW)} ${vbH}`;
+// the cover already uses the railroad photo, so the Alaska roll opens on the boat
+const openerOverride: Record<string, { src: string; alt: string }> = {
+  alaska: { src: '/media/trips/alaska/fjord-bow', alt: 'Dhruti at the boat rail in Kenai Fjords, sea stacks and turquoise water behind her' },
+};
+const logged = trips.filter((t) => t.status === 'logged');
+const upcoming = trips.filter((t) => t.status === 'upcoming');
+const D = dims as Record<string, number[]>;
+const fmtDate = (d?: string) => (d ? new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : null);
+const modeWord: Record<string, string> = { start: 'Start', drive: 'Drove', flight: 'Flew', train: 'Train', boat: 'Boat', walk: 'Walked' };
+
+const rolls = logged.map((t) => {
+  const map = tripMap(t, 1000, 680);
+  const route = routeStops(t);
+  const frames = t.stops.flatMap((s) => (s.media ?? []).map((m) => ({ ...m, stop: s.name, kind: s.kind ?? 'place', ratio: (D[m.src]?.[0] ?? 4) / (D[m.src]?.[1] ?? 3) })));
+  const food = t.stops.filter((s) => s.kind === 'food' || s.kind === 'coffee');
+  return { t, map, route, frames, food, miles: tripMiles(t) };
+});
+---
+<Base page="travel" title="Travel" description="Dhruti’s trips, one roll of film each: Alaska, Chicago, and what’s next.">
+  <!-- hero: the world, with lines out from home -->
+  <section class="thero">
+    <div class="wrap">
+      <div class="thero-top">
+        <h1 class="display title" data-split>The <em>rolls</em></h1>
+        <p class="lede muted rise" style="--d:300ms">Every trip is one roll of film. Lines start in West Lafayette and run out to wherever I ended up.</p>
+      </div>
+      <figure class="world rise" style="--d:200ms" aria-label="World map with routes from West Lafayette to each trip">
+        <svg viewBox={vb} role="img" aria-labelledby="world-t">
+          <title id="world-t">Routes from West Lafayette, Indiana to {trips.map((t) => t.name).join(', ')}</title>
+          <path class="sphere" d={world.sphere} />
+          <path class="grat" d={world.graticule} />
+          <path class="land" d={world.land} />
+          <path class="bord" d={world.borders} />
+          {world.markers.map((m, i) => <path class:list={['arc', m.status]} d={m.arc} pathLength="1" style={`--i:${i}`} />)}
+          <g class="home"><circle cx={world.home.x} cy={world.home.y} r="2.6" /><circle class="pulse" cx={world.home.x} cy={world.home.y} r="2.6" /></g>
+          {world.markers.map((m, i) => (
+            <a href={`#${m.slug}`} class:list={['mk', m.status]} data-jump style={`--i:${i}`} aria-label={`${m.name}, ${m.miles.toLocaleString('en-US')} miles from home`}>
+              <circle cx={m.x} cy={m.y} r="12" class="hit" />
+              <circle cx={m.x} cy={m.y} r="3.5" class="dot" />
+              <text x={m.x + 8} y={m.y - 8}>{m.name}</text>
+            </a>
+          ))}
+        </svg>
+        <figcaption class="mono muted"><span><i class="k home-k"></i> Home, West Lafayette</span><span><i class="k"></i> Logged</span><span><i class="k up"></i> Coming up</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- index of rolls -->
+  <nav class="roll-index wrap" aria-label="Trips">
+    {trips.map((t) => (
+      <a class="roll" href={`#${t.slug}`} data-jump data-cursor={t.status === 'upcoming' ? 'Soon' : 'Open'}>
+        <span class="canister" aria-hidden="true" style={`--a:${t.palette?.[4] ?? '#ff5a1f'};--b:${t.palette?.[1] ?? '#26221e'}`}><i></i></span>
+        <span class="rn">{t.name}</span>
+        <span class="mono muted">{t.status === 'upcoming' ? `Loads ${fmtDate(t.start)}` : `${t.stops.reduce((a, s) => a + (s.media?.length ?? 0), 0)} frames · ${tripMiles(t).toLocaleString('en-US')} mi`}</span>
+      </a>
+    ))}
+  </nav>
+
+  {rolls.map(({ t, map, route, frames, food, miles }, ri) => (
+    <article class="trip" id={t.slug} aria-labelledby={`${t.slug}-h`} style={`--p1:${t.palette?.[5] ?? '#ff5a1f'};--p0:${t.palette?.[0] ?? '#12100e'}`}>
+      <!-- opener: hero photo with the name over it -->
+      <header class="opener">
+        <div class="op-img" data-par>{(openerOverride[t.slug] ?? t.hero) && <Img src={(openerOverride[t.slug] ?? t.hero)!.src} alt={(openerOverride[t.slug] ?? t.hero)!.alt} sizes="100vw" eager={ri === 0} />}</div>
+        <div class="wrap op-txt">
+          <p class="mono">Roll {String(ri + 1).padStart(2, '0')} · {route.length} stops</p>
+          <h2 class="display tname" id={`${t.slug}-h`} data-split>{t.name}</h2>
+          <p class="lede">{t.subtitle}</p>
+        </div>
+      </header>
+
+      <!-- ticket stub + palette -->
+      <div class="wrap stub-row">
+        <div class="stub rise">
+          <div><span class="mono muted">Stops</span><span class="display" data-count={route.length}>{route.length}</span></div>
+          <div><span class="mono muted">Route miles</span><span class="display" data-count={miles}>{miles.toLocaleString('en-US')}</span></div>
+          <div><span class="mono muted">Frames</span><span class="display" data-count={frames.length}>{frames.length}</span></div>
+          {t.start && <div><span class="mono muted">When</span><span class="when">{`${fmtDate(t.start)}${t.end && t.end !== t.start ? ' – ' + new Date(t.end + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''}`}</span></div>}
+        </div>
+        {t.palette && (
+          <div class="palette rise" style="--d:120ms">
+            <span class="mono muted">The roll’s colors, pulled from its photos</span>
+            <ul>{t.palette.map((c, i) => <li style={`--c:${c};--i:${i}`}><button data-copy={c} aria-label={`Copy color ${c}`}><span class="mono">{c}</span></button></li>)}</ul>
+          </div>
+        )}
+      </div>
+
+      <!-- route map + stop list -->
+      <section class="wrap route" aria-label={`${t.name} route`}>
+        <figure class="map" data-map>
+          <svg viewBox={`0 0 ${map.width} ${map.height}`} role="img" aria-label={`Map of the ${t.name} route through ${route.map((s) => s.name).join(', ')}`}>
+            <rect width={map.width} height={map.height} class="sea" />
+            <path class="grat" d={map.graticule} />
+            <path class="land" d={map.land} />
+            <path class="lake" d={map.lakes} />
+            <path class="state" d={map.states} />
+            {map.labels.map((l) => <text class="water" x={l.x} y={l.y} style={`font-size:${l.size}px`}>{l.text}</text>)}
+            {map.legs.map((l, i) => <path class:list={['leg', l.mode]} d={l.d} pathLength="1" style={`--i:${i}`} />)}
+            {map.pins.map((p) => p.kind === 'place' ? (
+              <g class:list={['pin', { off: p.off }]} data-pin={p.slug} transform={`translate(${p.x} ${p.y})`}>
+                {p.off ? <path d="M-9 -6 L6 0 L-9 6 Z" transform={`rotate(${p.angle})`} class="arrow" /> : <circle r="13" />}
+                {!p.off && <text class="pn" y="4.5">{p.number}</text>}
+                <text class="pl" x={p.side === 'left' ? -20 : 20} y="5" text-anchor={p.side === 'left' ? 'end' : 'start'}>{p.name}</text>
+              </g>
+            ) : (
+              <g class:list={['pin', 'treat', p.kind]} data-pin={p.slug} transform={`translate(${p.x} ${p.y})`}><rect x="-6" y="-6" width="12" height="12" rx="2" transform="rotate(45)" /></g>
+            ))}
+            <g class="scale" transform={`translate(28 ${map.height - 30})`}><path d={`M0 0h${map.scale.px}`} /><path d={`M0 -5v10M${map.scale.px} -5v10`} /><text x={map.scale.px + 10} y="4">{map.scale.miles} mi</text></g>
+          </svg>
+        </figure>
+        <ol class="stops">
+          {route.map((s, i) => (
+            <li class="stop rise" data-stop={s.slug} style={`--d:${i * 60}ms`}>
+              <span class="mono sn">{String(i + 1).padStart(2, '0')}</span>
+              <span class="sname">{s.name}</span>
+              <span class="mono muted">{modeWord[s.mode ?? 'drive']}{s.media?.length ? ` · ${s.media.length} ${s.media.length === 1 ? 'frame' : 'frames'}` : ''}</span>
+            </li>
+          ))}
+          {food.length > 0 && <li class="mono muted treats-h">Ate and drank</li>}
+          {food.map((s) => (
+            <li class="stop treat-row" data-stop={s.slug}>
+              <span class="tk" aria-hidden="true"></span><span class="sname">{s.name}</span><span class="mono muted">{s.kind === 'coffee' ? 'Coffee' : 'Food'}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <!-- the film strip: pinned, scrolls sideways -->
+      <section class="hs" data-hs aria-label={`${t.name} photos`}>
+        <div class="hs-head wrap">
+          <h3 class="h3">Contact strip, <em>{t.name}</em></h3>
+          <p class="mono muted hs-hint">Scroll to advance the roll <span data-hs-count>01/{String(frames.length).padStart(2, '0')}</span></p>
+        </div>
+        <div class="hs-view" data-hs-view>
+          <ul class="hs-track" data-hs-track>
+            {frames.map((f, i) => (
+              <li class="hf" style={`--r:${f.ratio}`}>
+                <button class="frame hb" data-lb={f.src} data-lb-group={t.slug} data-alt={f.alt} data-where={`${t.name} · ${f.stop}`} data-cursor="View" aria-label={`View larger: ${f.alt}`}>
+                  <Img src={f.src} alt={f.alt} sizes="(max-width: 720px) 80vw, 45vw" />
+                </button>
+                <span class="mono hl"><b>{String(i + 1).padStart(2, '0')}</b> {f.stop}{f.kind !== 'place' ? (f.kind === 'coffee' ? ' · coffee' : ' · food') : ''}</span>
+              </li>
+            ))}
+            <li class="hf end" aria-hidden="true"><span class="display">End of roll <em>{String(ri + 1).padStart(2, '0')}</em></span></li>
+          </ul>
+        </div>
+        <div class="hs-bar wrap" aria-hidden="true"><span><i data-hs-progress></i></span></div>
+      </section>
+    </article>
+  ))}
+
+  <!-- coming up -->
+  {upcoming.map((t) => (
+    <section class="sec paper soon" id={t.slug} aria-labelledby={`${t.slug}-h`}>
+      <div class="wrap soon-grid">
+        <div>
+          <p class="mono muted">Unexposed roll · loads {fmtDate(t.start)}</p>
+          <h2 class="display soon-t" id={`${t.slug}-h`} data-split>{t.name} <em>next</em></h2>
+          <p class="lede muted rise">{t.subtitle}. The plan so far:</p>
+          <ol class="plan">
+            {routeStops(t).map((s, i) => (
+              <li class="rise" style={`--d:${i * 90}ms`}><span class="mono">{String(i + 1).padStart(2, '0')}</span><span class="h3">{s.name}</span><span class="mono muted">{modeWord[s.mode ?? 'drive']}{s.date ? ' · ' + fmtDate(s.date) : ''}</span></li>
+            ))}
+          </ol>
+        </div>
+        <div class="blank" aria-hidden="true">
+          {Array.from({ length: 6 }, (_, i) => <span style={`--i:${i}`}></span>)}
+          <p class="mono">Frames 1–36 · waiting</p>
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <div class="toast mono" role="status" aria-live="polite" data-toast></div>
+</Base>
+
+<style>
+  /* ---------- hero ---------- */
+  .thero { padding: 8rem 0 3rem; }
+  .thero-top { display: flex; justify-content: space-between; align-items: end; gap: 2rem; flex-wrap: wrap; }
+  .title { font-size: clamp(6rem, 20vw, 20rem); letter-spacing: -0.045em; line-height: .8; }
+  .title :global(em) { color: var(--safelight); }
+  .world { margin: 3rem 0 0; }
+  .world svg { width: 100%; height: auto; overflow: hidden; }
+  .world .sphere { fill: var(--ink-2); }
+  .world .grat { fill: none; stroke: var(--line); stroke-width: .5; }
+  .world .land { fill: var(--ink-3); }
+  .world .bord { fill: none; stroke: rgb(239 232 220 / .1); stroke-width: .5; }
+  .arc { fill: none; stroke: var(--safelight); stroke-width: 1.2; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 2000ms var(--ease-in-out) forwards; animation-delay: calc(900ms + var(--i) * 300ms); }
+  .arc.upcoming { stroke: var(--paper); stroke-dasharray: .012 .012; stroke-dashoffset: 0; animation: march 30s linear infinite, fadeIn 1s ease both; animation-delay: 0s, calc(900ms + var(--i) * 300ms); opacity: .7; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes march { to { stroke-dashoffset: -1; } }
+  @keyframes fadeIn { from { opacity: 0; } }
+  .home circle { fill: var(--paper); }
+  .home .pulse { fill: none; stroke: var(--paper); transform-box: fill-box; transform-origin: center; animation: pulse 2.4s var(--ease-out) infinite; }
+  @keyframes pulse { from { transform: scale(1); opacity: .8; } to { transform: scale(5); opacity: 0; } }
+  .mk .hit { fill: transparent; }
+  .mk .dot { fill: var(--safelight); transform-box: fill-box; transform-origin: center; animation: pop 600ms var(--ease-out) both; animation-delay: calc(2600ms + var(--i) * 300ms); transition: scale 300ms var(--ease-out); }
+  .mk.upcoming .dot { fill: var(--paper); }
+  .mk text { fill: var(--paper); font-family: var(--serif); font-size: 15px; animation: fadeIn 800ms ease both; animation-delay: calc(2700ms + var(--i) * 300ms); }
+  @keyframes pop { from { scale: 0.4; opacity: 0; } }
+  @media (hover: hover) { .mk:hover .dot { scale: 1.8; } }
+  .world figcaption { display: flex; gap: 1.6rem; flex-wrap: wrap; margin-top: 1rem; }
+  .k { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; background: var(--safelight); margin-right: .4rem; vertical-align: middle; }
+  .k.up { background: var(--paper); } .k.home-k { background: none; border: 1.5px solid var(--paper); }
+
+  /* ---------- roll index ---------- */
+  .roll-index { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border-block: 1px solid var(--line); margin-block: 3rem 0; padding: 0; }
+  .roll { background: var(--ink); display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; gap: .2rem 1.2rem; align-items: center; padding: 1.6rem var(--pad); transition: background 300ms ease; }
+  .roll .rn { font-family: var(--serif); font-size: clamp(2rem, 3.4vw, 3rem); line-height: 1; }
+  .roll .mono { grid-column: 2; }
+  .canister { grid-row: 1 / 3; width: 42px; height: 58px; border-radius: 6px; background: linear-gradient(90deg, var(--b), var(--a) 45%, var(--b)); position: relative; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); transition: rotate 500ms var(--ease-out); }
+  .canister::before, .canister::after { content: ''; position: absolute; left: -3px; right: -3px; height: 7px; border-radius: 3px; background: #2d2925; }
+  .canister::before { top: -3px; } .canister::after { bottom: -3px; }
+  .canister i { position: absolute; right: -14px; top: 14px; width: 16px; height: 26px; background: #0b0a09; border-radius: 0 2px 2px 0; transition: width 400ms var(--ease-out); }
+  @media (hover: hover) { .roll:hover { background: var(--ink-2); } .roll:hover .canister { rotate: -8deg; } .roll:hover .canister i { width: 30px; } }
+  @media (max-width: 820px) { .roll-index { grid-template-columns: 1fr; } }
+
+  /* ---------- trip opener ---------- */
+  .trip { padding-top: clamp(5rem, 10vw, 9rem); }
+  .opener { position: relative; height: 92svh; min-height: 520px; overflow: clip; display: grid; align-items: end; }
+  .op-img { position: absolute; inset: -12% 0 0; }
+  .op-img :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .opener::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 40%, rgb(10 9 8 / .85)); }
+  .op-txt { position: relative; z-index: 2; padding-bottom: clamp(2rem, 6vw, 4.5rem); display: grid; gap: 1rem; }
+  .tname { font-size: clamp(5rem, 17vw, 17rem); letter-spacing: -0.045em; line-height: .8; }
+
+  /* ---------- stub + palette ---------- */
+  .stub-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem; margin-top: 2.5rem; align-items: stretch; }
+  .stub { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--paper); color: var(--ink); border-radius: var(--r-lg); position: relative; }
+  .stub:has(> div:nth-child(4))::before { content: ''; position: absolute; left: 75%; top: 10px; bottom: 10px; border-left: 2px dashed var(--line-paper); }
+  .stub > div { display: grid; align-content: space-between; gap: 1rem; padding: 1.3rem 1.4rem; }
+  .stub .mono { color: var(--fog-2); }
+  .stub .display { font-size: clamp(2.4rem, 4vw, 3.6rem); line-height: .9; }
+  .stub .when { font-family: var(--serif); font-size: 1.4rem; line-height: 1.1; }
+  .palette { display: grid; gap: .8rem; align-content: space-between; border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.3rem 1.4rem; }
+  .palette ul { display: flex; height: 92px; border-radius: var(--r); overflow: hidden; }
+  .palette li { flex: 1; transition: flex 500ms var(--ease-out); }
+  .palette button { width: 100%; height: 100%; background: var(--c); display: flex; align-items: end; justify-content: center; padding-bottom: .5rem; transform: scaleY(0); transform-origin: bottom; transition: transform 900ms var(--ease-out) calc(var(--i) * 60ms); }
+  .palette.in button { transform: none; }
+  .palette button span { font-size: .58rem; color: var(--paper); mix-blend-mode: difference; opacity: 0; transition: opacity 200ms ease; }
+  @media (hover: hover) { .palette li:hover { flex: 2.6; } .palette li:hover span { opacity: 1; } }
+  .palette button:focus-visible span { opacity: 1; }
+  @media (max-width: 900px) { .stub-row { grid-template-columns: 1fr; } .stub { grid-auto-flow: row; grid-template-columns: 1fr 1fr; } .stub::before { display: none; } }
+
+  /* ---------- route ---------- */
+  .route { display: grid; grid-template-columns: 1.6fr 1fr; gap: 2rem; margin-top: 2rem; align-items: start; }
+  .map { margin: 0; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--line); background: #0d0c0b; }
+  .map svg { width: 100%; height: auto; }
+  .map .sea { fill: #0f1416; }
+  .map .grat { fill: none; stroke: rgb(239 232 220 / .05); stroke-width: .6; }
+  .map .land { fill: #23201c; stroke: rgb(239 232 220 / .18); stroke-width: .7; }
+  .map .lake { fill: #0f1416; }
+  .map .state { fill: none; stroke: rgb(239 232 220 / .08); stroke-width: .6; }
+  .map .water { fill: rgb(239 232 220 / .28); font-family: var(--serif); font-style: italic; text-anchor: middle; letter-spacing: .02em; }
+  .leg { fill: none; stroke: var(--safelight); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .leg.flight { stroke: var(--paper); stroke-width: 1.6; }
+  .leg.boat { stroke: #7fc4d8; }
+  .map.drawn .leg { animation: draw 1400ms var(--ease-in-out) forwards; animation-delay: calc(var(--i) * 380ms); }
+  .pin circle { fill: var(--ink); stroke: var(--safelight); stroke-width: 2; transition: fill 250ms ease, r 250ms var(--ease-out); }
+  .pin .pn { fill: var(--paper); font-family: var(--mono); font-size: 12px; text-anchor: middle; pointer-events: none; }
+  .pin .pl { fill: var(--paper); font-family: var(--sans); font-size: 17px; paint-order: stroke; stroke: #0d0c0b; stroke-width: 4px; stroke-linejoin: round; }
+  .pin .arrow { fill: var(--safelight); }
+  .pin.treat rect { fill: #e7b06a; stroke: #0d0c0b; stroke-width: 2; transition: scale 250ms var(--ease-out); transform-box: fill-box; transform-origin: center; }
+  .pin.treat.coffee rect { fill: #c08a5b; }
+  .pin, .pin * { transition: opacity 250ms ease; }
+  .map.focus .pin:not(.on) { opacity: .3; }
+  .pin.on circle { fill: var(--safelight); r: 16; }
+  .pin.on.treat rect { scale: 1.6; }
+  .scale path { stroke: var(--paper); stroke-width: 1.5; fill: none; }
+  .scale text { fill: var(--fog); font-family: var(--mono); font-size: 13px; }
+  .stops { display: grid; align-content: start; }
+  .stop { display: grid; grid-template-columns: 2.4rem 1fr auto; gap: 1rem; align-items: baseline; padding: .95rem .4rem; border-bottom: 1px solid var(--line); cursor: default; transition: background 200ms ease, padding 300ms var(--ease-out); }
+  .stop .sname { font-family: var(--serif); font-size: 1.5rem; line-height: 1.1; }
+  .stop .sn { color: var(--safelight); }
+  .stop.on { background: var(--ink-2); padding-left: .9rem; }
+  .treats-h { padding: 1.6rem .4rem .6rem; }
+  .tk { width: 10px; height: 10px; background: #e7b06a; rotate: 45deg; border-radius: 2px; justify-self: center; }
+  @media (max-width: 900px) { .route { grid-template-columns: 1fr; } }
+
+  /* ---------- horizontal film strip ---------- */
+  .hs { padding-block: clamp(4rem, 8vw, 6rem) 2rem; overflow: clip; }
+  .hs-head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; }
+  .hs-head :global(em) { color: var(--safelight); }
+  .hs-view { overflow: clip; }
+  .hs-track { display: flex; gap: clamp(.8rem, 1.6vw, 1.4rem); padding-inline: var(--pad); width: max-content; will-change: transform; background: #0b0a09; padding-block: 2.2rem; position: relative;
+    background-image: radial-gradient(circle, var(--ink-3) 0 3.4px, transparent 4px), radial-gradient(circle, var(--ink-3) 0 3.4px, transparent 4px);
+    background-size: 22px 22px, 22px 22px; background-repeat: repeat-x; background-position: 0 6px, 0 calc(100% - 6px); }
+  .hf { flex: none; height: min(58vh, 560px); width: calc(min(58vh, 560px) * var(--r)); display: grid; grid-template-rows: 1fr auto; gap: .6rem; }
+  .hb { display: block; width: 100%; height: 100%; }
+  .hb :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .hl { color: #c9a15a; font-size: .66rem; }
+  .hl b { color: var(--safelight); font-weight: 500; }
+  .hf.end { width: min(46vw, 520px); display: grid; place-items: center; border: 1px dashed var(--line); border-radius: var(--r); }
+  .hf.end .display { font-size: clamp(2.6rem, 5vw, 4.6rem); text-align: center; color: var(--fog); }
+  .hf.end :global(em) { color: var(--safelight); }
+  .hs-bar { margin-top: 1.4rem; }
+  .hs-bar span { display: block; height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; }
+  .hs-bar i { display: block; height: 100%; background: var(--safelight); transform: scaleX(0); transform-origin: left; }
+  .hs.native .hs-view { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .hs.native .hs-view::-webkit-scrollbar { display: none; }
+  .hs.native .hf { scroll-snap-align: center; }
+  @media (max-width: 720px) { .hf { width: 82vw; height: auto; } .hb { aspect-ratio: var(--r); height: auto; } }
+
+  /* ---------- coming up ---------- */
+  .soon-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  .soon-t { font-size: clamp(4.4rem, 12vw, 11rem); letter-spacing: -0.04em; margin: 1rem 0 1.6rem; }
+  .soon-t :global(em) { color: var(--safelight); }
+  .plan { margin-top: 2rem; border-top: 1px solid var(--line-paper); }
+  .plan li { display: grid; grid-template-columns: 2.4rem 1fr auto; gap: 1rem; align-items: baseline; padding: 1rem 0; border-bottom: 1px solid var(--line-paper); }
+  .blank { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; background: #171411; padding: 1.4rem; border-radius: var(--r); rotate: 2deg; }
+  .blank span { aspect-ratio: 3 / 2; border-radius: 2px; background: linear-gradient(100deg, #201c18 30%, #2e2924 50%, #201c18 70%) 0 0 / 300% 100%; animation: shimmer 2.4s linear infinite; animation-delay: calc(var(--i) * 120ms); }
+  @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -200% 0; } }
+  .blank p { grid-column: 1 / -1; color: #c9a15a; text-align: center; font-size: .66rem; }
+  @media (max-width: 900px) { .soon-grid { grid-template-columns: 1fr; } }
+
+  .toast { position: fixed; left: 50%; bottom: 1.5rem; z-index: 135; translate: -50% 0; background: var(--paper); color: var(--ink); padding: .7rem 1.1rem; border-radius: 999px; opacity: 0; transform: translateY(12px); transition: opacity 300ms ease, transform 400ms var(--ease-out); pointer-events: none; }
+  .toast.on { opacity: 1; transform: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .arc, .leg { stroke-dashoffset: 0 !important; animation: none !important; }
+    .palette button { transform: none; }
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger, reduced, scrollTo } from '../scripts/motion';
+
+  // jump links glide
+  document.querySelectorAll<HTMLAnchorElement>('[data-jump]').forEach((a) => a.addEventListener('click', (e) => {
+    const id = a.getAttribute('href')!.slice(1);
+    const el = document.getElementById(id);
+    if (el) { e.preventDefault(); scrollTo(el); history.replaceState(null, '', '#' + id); }
+  }));
+
+  // parallax on trip openers
+  if (!reduced) document.querySelectorAll<HTMLElement>('[data-par]').forEach((el) => {
+    gsap.fromTo(el, { yPercent: -6 }, { yPercent: 8, ease: 'none', scrollTrigger: { trigger: el.parentElement!, start: 'top bottom', end: 'bottom top', scrub: true } });
+  });
+
+  // route maps draw when they come into view
+  const mio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('drawn'); mio.unobserve(e.target); } }), { threshold: 0.35 });
+  document.querySelectorAll('[data-map]').forEach((m) => mio.observe(m));
+
+  // stop list and pins light each other up
+  document.querySelectorAll<HTMLElement>('.trip').forEach((trip) => {
+    const map = trip.querySelector<HTMLElement>('[data-map]')!;
+    trip.querySelectorAll<HTMLElement>('[data-stop]').forEach((li) => {
+      const pin = map.querySelector(`[data-pin="${li.dataset.stop}"]`);
+      const on = () => { li.classList.add('on'); pin?.classList.add('on'); map.classList.add('focus'); };
+      const off = () => { li.classList.remove('on'); pin?.classList.remove('on'); map.classList.remove('focus'); };
+      li.addEventListener('pointerenter', on);
+      li.addEventListener('pointerleave', off);
+    });
+  });
+
+  // palette chips copy their hex
+  const toast = document.querySelector<HTMLElement>('[data-toast]')!;
+  let tt = 0;
+  document.querySelectorAll<HTMLElement>('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy!); toast.textContent = `Copied ${b.dataset.copy}`; }
+    catch { toast.textContent = b.dataset.copy!; }
+    toast.classList.add('on'); clearTimeout(tt); tt = window.setTimeout(() => toast.classList.remove('on'), 1600);
+  }));
+
+  // film strips: pinned sideways scroll on wide screens, swipe on phones
+  const wide = matchMedia('(min-width: 721px)').matches;
+  document.querySelectorAll<HTMLElement>('[data-hs]').forEach((hs) => {
+    const view = hs.querySelector<HTMLElement>('[data-hs-view]')!;
+    const track = hs.querySelector<HTMLElement>('[data-hs-track]')!;
+    const bar = hs.querySelector<HTMLElement>('[data-hs-progress]')!;
+    const count = hs.querySelector<HTMLElement>('[data-hs-count]')!;
+    const frames = track.querySelectorAll('.hf:not(.end)').length;
+    const setCount = (p: number) => {
+      bar.style.transform = `scaleX(${p})`;
+      count.textContent = `${String(Math.min(frames, Math.max(1, Math.round(p * frames)))).padStart(2, '0')}/${String(frames).padStart(2, '0')}`;
+    };
+    if (wide && !reduced) {
+      const dist = () => track.scrollWidth - view.clientWidth;
+      const tween = gsap.to(track, {
+        x: () => -dist(), ease: 'none',
+        scrollTrigger: { trigger: hs, start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1, onUpdate: (s) => setCount(s.progress) },
+      });
+      // frames lean as they enter, flatten in the middle
+      track.querySelectorAll<HTMLElement>('.hb').forEach((f) => {
+        gsap.fromTo(f, { rotationY: -14, scale: 0.92, transformPerspective: 900 }, { rotationY: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: f, containerAnimation: tween, start: 'left right', end: 'center center', scrub: true } });
+      });
+    } else {
+      hs.classList.add('native');
+      view.addEventListener('scroll', () => setCount(view.scrollLeft / Math.max(1, view.scrollWidth - view.clientWidth)), { passive: true });
+      setCount(0);
+    }
+  });
+</script>
