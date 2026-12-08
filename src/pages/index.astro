@@ -38,23 +38,42 @@ const rooms = [
   { href: '/coffee', name: 'Coffee', it: 'the bar', meta: `${cafeDrinks.length} cafés · 2 home bases`, img: '/media/trips/chicago/drinks-800.webp', alt: '' },
 ];
 
+// the walk the cover takes as you scroll: each photo opens out of the one before
+const walk = [
+  { src: '/media/home/wing-sunset', focal: '62,42', cap: ['Above it all,', 'at sunset.'] },
+  { src: '/media/home/cloud-ridge', focal: '86,52', cap: ['A ridge,', 'under the clouds.'] },
+  { src: '/media/home/skyline-dusk', focal: '52,52', cap: ['A city,', 'at dusk.'] },
+  { src: '/media/home/moonrise', focal: '57,68', cap: ['Come in,', 'look around.'] },
+];
+
 const marquee = ['Throne of Glass', 'Kenai Fjords', 'Dog sledding on a glacier', 'Greyhouse Coffee', 'Chicago Jazz Festival', 'Kingdom of Ash', 'Dim sum in Chinatown', 'Turnagain Arm'];
 ---
 <Base page="home">
-  <!-- 1. the cover: the print develops, the name sits behind her -->
-  <section class="cover" aria-label="Cover">
-    <div class="plate" data-plate>
-      <img class="bg" src="/media/home/hero-1920.webp" srcset="/media/home/hero-1280.webp 1280w, /media/home/hero-1920.webp 1920w, /media/home/hero-2576.webp 2576w" sizes="100vw" width="1920" height="1440" alt="Dhruti standing on the rocks beside the railroad tracks at Turnagain Arm, Alaska, holding a camera, low clouds over the mountains" fetchpriority="high" />
-      <h1 class="name" data-name><span class="sr">Dhruti’s Adventures</span><span aria-hidden="true">{'Dhruti'.split('').map((c, i) => <span class="ch" style={`--i:${i}`}>{c}</span>)}</span></h1>
-      <img class="cut" src="/media/home/hero-cut-1920.webp" srcset="/media/home/hero-cut-1280.webp 1280w, /media/home/hero-cut-1920.webp 1920w, /media/home/hero-cut-2576.webp 2576w" sizes="100vw" width="1920" height="1440" alt="" aria-hidden="true" />
-    </div>
-    <div class="vf" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <div class="hud">
-      <p class="mono tl"><span class="rec"></span><span data-develop>Developing</span></p>
-      <p class="mono tr">Turnagain Arm, AK<br /><span class="muted">61.0° N, 149.5° W</span></p>
-      <p class="tag">Stories through <em>my lens.</em> Books I can’t stop talking about, places I’ve been, and the coffee in between.</p>
-      <p class="mono br">West Lafayette <span class="num" data-clock>--:--</span></p>
-      <button class="mono cue" data-cue aria-label="Scroll to the introduction"><span>Scroll</span><i></i></button>
+  <!-- 1. the cover: the print develops, the name sits behind her; scrolling steps inside the photo -->
+  <section class="cover" aria-label="Cover" data-stepin>
+    <div class="stage" data-si-stage>
+      <div class="plate si-scene" data-plate data-focal="44,58">
+        <img class="bg" src="/media/home/hero-1920.webp" srcset="/media/home/hero-1280.webp 1280w, /media/home/hero-1920.webp 1920w, /media/home/hero-2576.webp 2576w" sizes="100vw" width="1920" height="1440" alt="Dhruti standing on the rocks beside the railroad tracks at Turnagain Arm, Alaska, holding a camera, low clouds over the mountains" fetchpriority="high" />
+        <h1 class="name" data-name><span class="sr">Dhruti’s Adventures</span><span aria-hidden="true">{'Dhruti'.split('').map((c, i) => <span class="ch" style={`--i:${i}`}><span class="chi">{c}</span></span>)}</span></h1>
+        <img class="cut" src="/media/home/hero-cut-1920.webp" srcset="/media/home/hero-cut-1280.webp 1280w, /media/home/hero-cut-1920.webp 1920w, /media/home/hero-cut-2576.webp 2576w" sizes="100vw" width="1920" height="1440" alt="" aria-hidden="true" />
+      </div>
+      {walk.map((w) => (
+        <div class="si-scene walk" data-focal={w.focal} aria-hidden="true">
+          <img src={`${w.src}-1600.webp`} srcset={`${w.src}-800.webp 800w, ${w.src}-1600.webp 1600w`} sizes="100vw" alt="" loading="lazy" style={`object-position:${w.focal.replace(',', '% ')}%`} />
+        </div>
+      ))}
+      <div class="si-caps" aria-hidden="true">
+        <p class="si-cap"><b>Stories,</b> <em>through my lens.</em></p>
+        {walk.map((w) => <p class="si-cap"><b>{w.cap[0]}</b> <em>{w.cap[1]}</em></p>)}
+      </div>
+      <div class="vf" aria-hidden="true" data-fade><i></i><i></i><i></i><i></i></div>
+      <div class="hud" data-fade>
+        <p class="mono tl"><span class="rec"></span><span data-develop>Developing</span></p>
+        <p class="mono tr">Turnagain Arm, AK<br /><span class="muted">61.0° N, 149.5° W</span></p>
+        <p class="tag">Stories through <em>my lens.</em> Books I can’t stop talking about, places I’ve been, and the coffee in between.</p>
+        <p class="mono br">West Lafayette <span class="num" data-clock>--:--</span></p>
+        <button class="mono cue" data-cue aria-label="Scroll to the introduction"><span>Scroll</span><i></i></button>
+      </div>
     </div>
   </section>
 
@@ -200,8 +219,16 @@ const marquee = ['Throne of Glass', 'Kenai Fjords', 'Dog sledding on a glacier',
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   /* ---------- cover ---------- */
-  .cover { height: 100svh; min-height: 560px; position: relative; overflow: clip; background: #000; }
+  .cover { position: relative; background: #000; }
+  .stage { height: 100svh; min-height: 560px; position: relative; overflow: clip; }
   .plate { position: absolute; inset: 0; will-change: transform; }
+  .walk { position: absolute; inset: 0; will-change: transform, clip-path; }
+  .walk img { width: 100%; height: 100%; object-fit: cover; }
+  :global(.si-static) .walk, :global(.si-static) .si-caps { display: none; }
+  .si-caps { position: absolute; z-index: 20; left: calc(var(--pad) + 1.4rem); right: var(--pad); bottom: clamp(5.5rem, 14vh, 9rem); pointer-events: none; display: grid; }
+  .si-cap { grid-area: 1 / 1; margin: 0; color: var(--paper); line-height: .92; text-shadow: 0 2px 30px rgb(0 0 0 / .45); visibility: hidden; }
+  .si-cap b { display: block; font-family: var(--sans); font-weight: 650; text-transform: uppercase; letter-spacing: -0.035em; font-size: clamp(2.8rem, 8.4vw, 8.6rem); }
+  .si-cap em { display: block; font-family: var(--serif); font-size: clamp(2.6rem, 7.2vw, 7.4rem); color: var(--paper); margin-top: -.08em; padding-left: .08em; }
   .plate img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 44% 60%; }
   .bg { animation: develop 2600ms var(--ease-out) 300ms both; }
   .cut { z-index: 2; animation: develop 2600ms var(--ease-out) 300ms both; }
@@ -217,7 +244,8 @@ const marquee = ['Throne of Glass', 'Kenai Fjords', 'Dog sledding on a glacier',
     color: var(--paper); mix-blend-mode: normal; translate: 0 -24%;
     white-space: nowrap;
   }
-  .name .ch { display: inline-block; animation: chIn 1400ms var(--ease-out) both; animation-delay: calc(1100ms + var(--i) * 70ms); }
+  .name .ch { display: inline-block; }
+  .name .chi { display: inline-block; animation: chIn 1400ms var(--ease-out) both; animation-delay: calc(1100ms + var(--i) * 70ms); }
   .name .ch:nth-child(2n) { font-style: italic; color: var(--safelight); }
   @keyframes chIn { from { opacity: 0; transform: translateY(40%) rotate(4deg); filter: blur(10px); } }
   .vf { position: absolute; inset: clamp(4.5rem, 9vh, 6rem) var(--pad) clamp(1.25rem, 4vh, 2.5rem); z-index: 3; pointer-events: none; }
@@ -227,7 +255,8 @@ const marquee = ['Throne of Glass', 'Kenai Fjords', 'Dog sledding on a glacier',
   .vf i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 1.5px 1.5px; }
   .vf i:nth-child(4) { right: 0; bottom: 0; border-width: 0 1.5px 1.5px 0; }
   @keyframes vfIn { from { opacity: 0; scale: 1.25; } }
-  .hud { position: absolute; z-index: 4; inset: clamp(5.5rem, 11vh, 7rem) calc(var(--pad) + 1.4rem) clamp(2.4rem, 6vh, 4rem); pointer-events: none; color: var(--paper); text-shadow: 0 1px 12px rgb(0 0 0 / .35); }
+  .vf { z-index: 21; }
+  .hud { position: absolute; z-index: 22; inset: clamp(5.5rem, 11vh, 7rem) calc(var(--pad) + 1.4rem) clamp(2.4rem, 6vh, 4rem); pointer-events: none; color: var(--paper); text-shadow: 0 1px 12px rgb(0 0 0 / .35); }
   .hud > * { position: absolute; animation: hudIn 900ms var(--ease-out) 1900ms both; }
   @keyframes hudIn { from { opacity: 0; translate: 0 8px; } }
   .tl { left: 0; top: 0; display: flex; align-items: center; gap: .55rem; }
@@ -356,6 +385,7 @@ const marquee = ['Throne of Glass', 'Kenai Fjords', 'Dog sledding on a glacier',
 
 <script>
   import { gsap, ScrollTrigger, reduced, scrollTo } from '../scripts/motion';
+  import { stepInside } from '../scripts/stepin';
 
   // developing label, then ready
   const dev = document.querySelector<HTMLElement>('[data-develop]');
@@ -370,11 +400,19 @@ const marquee = ['Throne of Glass', 'Kenai Fjords', 'Dog sledding on a glacier',
 
   document.querySelector('[data-cue]')?.addEventListener('click', () => scrollTo(document.getElementById('intro')!));
 
-  // cover parallax: photo drifts slower than the name, which slips under her
-  if (!reduced) {
-    gsap.to('[data-plate]', { yPercent: 18, scale: 1.06, ease: 'none', scrollTrigger: { trigger: '.cover', start: 'top top', end: 'bottom top', scrub: true } });
-    gsap.to('[data-name]', { yPercent: -40, opacity: 0.15, ease: 'none', scrollTrigger: { trigger: '.cover', start: 'top top', end: 'bottom top', scrub: true } });
-  }
+  // step inside: the name breaks apart, then each photo opens out of the last
+  const cover = document.querySelector<HTMLElement>('[data-stepin]')!;
+  stepInside(cover, {
+    intro: (tl) => {
+      const chs = Array.from(cover.querySelectorAll<HTMLElement>('.name .ch'));
+      tl.to('[data-fade]', { autoAlpha: 0, duration: 0.35 }, 0);
+      chs.forEach((c, i) => {
+        const off = i - (chs.length - 1) / 2;
+        tl.to(c, { xPercent: off * 120, yPercent: -10 - Math.abs(off) * 14, scale: 1.25, rotation: off * 4, autoAlpha: 0, filter: 'blur(14px)', duration: 0.9, ease: 'power2.in' }, 0);
+      });
+      tl.to('[data-plate]', { scale: 1.18, duration: 0.9, ease: 'power1.in' }, 0);
+    },
+  });
 
   // statement: words light up as the reader moves through it
   const st = document.querySelector<HTMLElement>('[data-highlight]');

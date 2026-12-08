@@ -115,6 +115,65 @@ const methods = [
     </div>
   </section>
 
+  <!-- the pour-over, pulled apart as you scroll, then put back together -->
+  <section class="ex-sec" data-ex aria-labelledby="ex-h">
+    <div class="ex-stage" data-ex-stage>
+      <div class="wrap ex-grid">
+        <div class="ex-copy">
+          <h2 class="h2" id="ex-h" data-split>Pour-over, <em>taken apart</em></h2>
+          <p class="muted">What goes into one cup the way I make it: 15 grams in, 240 grams of water, 1:16.</p>
+          <ol class="ex-list mono" aria-label="Parts, top to bottom">
+            <li>Water · 240 g</li><li>Grounds · 15 g, medium-fine</li><li>Paper filter</li><li>Dripper</li><li>Carafe · about three minutes</li>
+          </ol>
+        </div>
+        <svg class="ex" viewBox="90 -480 660 1400" role="img" aria-labelledby="ex-t">
+          <title id="ex-t">A pour-over set: kettle water, coffee grounds, paper filter, dripper and carafe, pulled apart and labeled</title>
+          <defs>
+            <linearGradient id="exGlass" x1="0" x2="1"><stop offset="0" stop-color="#efe8dc" stop-opacity=".16" /><stop offset=".5" stop-color="#efe8dc" stop-opacity=".04" /><stop offset="1" stop-color="#efe8dc" stop-opacity=".14" /></linearGradient>
+            <linearGradient id="exBrew" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5571f" /><stop offset="1" stop-color="#3b1d0c" /></linearGradient>
+            <clipPath id="exCarafe"><path d="M190 560 h180 q40 0 50 50 l18 150 q6 50 -44 50 h-228 q-50 0 -44 -50 l18 -150 q10 -50 50 -50Z" /></clipPath>
+          </defs>
+          <!-- carafe -->
+          <g class="part" data-part="carafe" data-dy="100">
+            <path class="glass" d="M190 560 h180 q40 0 50 50 l18 150 q6 50 -44 50 h-228 q-50 0 -44 -50 l18 -150 q10 -50 50 -50Z" />
+            <g clip-path="url(#exCarafe)"><rect class="brew" data-brew x="130" y="810" width="320" height="0" fill="url(#exBrew)" /></g>
+            <path class="glass-hl" d="M168 640 l-12 130" />
+            <path class="band" d="M178 612 h204" />
+            <g transform="translate(470 700)"><g class="lab"><line x1="-26" y1="0" x2="20" y2="0" /><text x="30" y="6">Carafe</text><text class="sub" x="30" y="32">about three minutes</text></g></g>
+          </g>
+          <!-- dripper -->
+          <g class="part" data-part="dripper" data-dy="30">
+            <path class="cone" d="M160 400 h240 l-58 150 h-124Z" />
+            <path class="rib" d="M215 420 l22 118 M260 420 l7 118 M300 420 l-7 118 M345 420 l-22 118" />
+            <path class="cone" d="M400 418 q52 4 48 52 q-4 38 -66 46" fill="none" />
+            <rect class="cone" x="196" y="548" width="168" height="16" rx="4" />
+            <g transform="translate(470 470)"><g class="lab"><line x1="-20" y1="0" x2="20" y2="0" /><text x="30" y="6">Dripper</text></g></g>
+          </g>
+          <!-- paper filter -->
+          <g class="part" data-part="filter" data-dy="-150">
+            <path class="paper" d="M178 392 q10 -8 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 -2 l-58 146 h-108Z" />
+            <path class="fold" d="M280 392 l0 144" />
+            <g transform="translate(470 420)"><g class="lab"><line x1="-60" y1="0" x2="20" y2="0" /><text x="30" y="6">Paper filter</text></g></g>
+          </g>
+          <!-- grounds -->
+          <g class="part" data-part="grounds" data-dy="-330">
+            <path class="bed" d="M222 470 q58 -14 116 0 l-22 58 h-72Z" />
+            {Array.from({ length: 46 }, (_, k) => { const x = 230 + ((k * 37) % 100); const y = 474 + ((k * 13) % 50); return y < 526 && x > 228 + (y - 470) * 0.35 && x < 332 - (y - 470) * 0.35 ? <circle class="grain" cx={x} cy={y} r={1.4 + (k % 3) * 0.5} /> : null; })}
+            <g transform="translate(470 490)"><g class="lab"><line x1="-120" y1="0" x2="20" y2="0" /><text x="30" y="6">Grounds</text><text class="sub" x="30" y="32">15 g, medium-fine</text></g></g>
+          </g>
+          <!-- water from the kettle -->
+          <g class="part" data-part="water" data-dy="-490">
+            <path class="spout" d="M120 250 q70 -30 130 0 l18 12" />
+            <path class="stream" data-stream d="M268 262 q10 40 12 140" pathLength="1" />
+            <g transform="translate(470 300)"><g class="lab"><line x1="-180" y1="0" x2="20" y2="0" /><text x="30" y="6">Water</text><text class="sub" x="30" y="32">240 g, poured slow</text></g></g>
+          </g>
+          <!-- drips between dripper and carafe -->
+          <g class="drips" data-drips>{[0, 1, 2].map((k) => <circle cx="280" cy="570" r="4" style={`--k:${k}`} />)}</g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
   <!-- brew calculator -->
   <section class="sec calc-sec" aria-labelledby="calc-h">
     <div class="wrap">
@@ -298,10 +357,40 @@ const methods = [
   @media (max-width: 720px) { .road-grid { grid-template-columns: 1fr; } }
 
   @media (prefers-reduced-motion: reduce) { .paper-slip { clip-path: none; animation: none; } .cup .steam path { opacity: .4; stroke-dasharray: none; } }
+
+  /* ---------- exploded pour-over ---------- */
+  .ex-stage { height: 100svh; min-height: 560px; display: grid; align-items: center; padding-block: 4.5rem 1rem; overflow: clip; }
+  .ex-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
+  .ex-copy { display: grid; gap: 1.2rem; align-content: center; }
+  .ex-copy :global(em) { color: var(--safelight); }
+  .ex-list { list-style: none; padding: 0; margin: .6rem 0 0; display: grid; gap: .5rem; font-size: .74rem; color: rgb(239 232 220 / .6); }
+  .ex-list li::before { content: ''; display: inline-block; width: 1.4rem; height: 1px; background: var(--safelight); vertical-align: middle; margin-right: .7rem; }
+  .ex { width: 100%; height: min(84svh, 900px); overflow: visible; }
+  .ex .glass { fill: url(#exGlass); stroke: rgb(239 232 220 / .55); stroke-width: 2.5; }
+  .ex .glass-hl { stroke: rgb(255 255 255 / .35); stroke-width: 5; stroke-linecap: round; fill: none; }
+  .ex .band { stroke: #2b2520; stroke-width: 18; }
+  .ex .cone { fill: #d9cfc0; stroke: #9e9384; stroke-width: 2; }
+  .ex .rib { stroke: #b3a897; stroke-width: 2; fill: none; }
+  .ex .paper { fill: #f6f1e7; stroke: #cfc6b5; stroke-width: 1.5; }
+  .ex .fold { stroke: #ddd4c4; stroke-width: 1.5; }
+  .ex .bed { fill: #4a2a16; }
+  .ex .grain { fill: #2a170b; }
+  .ex .spout { fill: none; stroke: #8b8580; stroke-width: 14; stroke-linecap: round; }
+  .ex .stream { fill: none; stroke: #bfe0ef; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: .85; }
+  .ex .lab line { stroke: var(--safelight); stroke-width: 1.5; }
+  .ex .lab text { fill: var(--paper); font-family: var(--serif); font-size: 30px; }
+  .ex .lab .sub { fill: rgb(239 232 220 / .6); font-family: var(--mono); font-size: 15px; letter-spacing: .04em; }
+  .ex .drips circle { fill: #7a3e15; opacity: 0; }
+  .ex-sec.static .ex .stream { stroke-dashoffset: 0; }
+  @media (max-width: 820px) {
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-list { display: none; }
+    .ex { height: 64svh; }
+  }
 </style>
 
 <script>
-  import { reduced } from '../scripts/motion';
+  import { gsap, ScrollTrigger, reduced } from '../scripts/motion';
 
   // base tabs
   const tabs = document.querySelector<HTMLElement>('[data-tabs]')!;
@@ -389,4 +478,31 @@ const methods = [
   }));
   doseIn.addEventListener('input', render);
   render();
+
+  // pour-over: pinned; parts pull apart with their labels, then go back together and it brews
+  {
+    const ex = document.querySelector<HTMLElement>('[data-ex]');
+    if (ex) {
+      const parts = Array.from(ex.querySelectorAll<SVGGElement>('[data-part]'));
+      const labs = ex.querySelectorAll('.lab');
+      if (reduced) {
+        ex.classList.add('static');
+        parts.forEach((p) => gsap.set(p, { y: Number(p.dataset.dy) }));
+      } else {
+        gsap.set(labs, { autoAlpha: 0, x: -14 });
+        const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' } });
+        tl.to(parts, { y: (_i, el) => Number((el as SVGGElement).dataset.dy), duration: 1, stagger: 0.04 }, 0)
+          .to(parts, { rotation: (i) => [0, 0, -3, 4, -6][i] ?? 0, svgOrigin: '280 480', duration: 1 }, 0)
+          .to(labs, { autoAlpha: 1, x: 0, duration: 0.35, stagger: 0.1, ease: 'power2.out' }, 0.55)
+          .to({}, { duration: 1.1 })
+          .addLabel('back')
+          .to(labs, { autoAlpha: 0, duration: 0.25 }, 'back')
+          .to(parts, { y: 0, rotation: 0, duration: 0.9, stagger: { each: 0.04, from: 'end' } }, 'back')
+          .to('[data-stream]', { strokeDashoffset: 0, duration: 0.3, ease: 'none' }, 'back+=0.8')
+          .to('[data-brew]', { attr: { y: 690, height: 120 }, duration: 0.8, ease: 'power1.out' }, 'back+=1')
+          .to('[data-drips] circle', { keyframes: [{ opacity: 1, attr: { cy: 570 }, duration: 0.01 }, { attr: { cy: 700 }, duration: 0.25, ease: 'power1.in' }, { opacity: 0, duration: 0.01 }], stagger: 0.12, repeat: 2 }, 'back+=1');
+        ScrollTrigger.create({ trigger: ex.querySelector('[data-ex-stage]'), start: 'top top', end: () => '+=' + Math.round(innerHeight * 2.8), pin: true, scrub: 0.8, animation: tl, anticipatePin: 1, invalidateOnRefresh: true });
+      }
+    }
+  }
 </script>
