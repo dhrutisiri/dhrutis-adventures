@@ -1,0 +1,63 @@
+---
+import '@fontsource/libre-caslon-display/400.css';
+import '@fontsource/libre-caslon-text/400.css';
+import '@fontsource/libre-caslon-text/400-italic.css';
+import '@fontsource/libre-caslon-text/700.css';
+import '@fontsource/libre-franklin/400.css';
+import '@fontsource/libre-franklin/600.css';
+import '../styles/global.css';
+import { site } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  theme: 'home' | 'library' | 'atlas' | 'grounds';
+  navOverImage?: boolean;
+}
+
+const { title, description = site.description, theme, navOverImage = false } = Astro.props;
+const fullTitle = title ? `${title} | ${site.title}` : site.title;
+const path = Astro.url.pathname;
+const pages = [
+  { href: '/library/', label: 'The Library' },
+  { href: '/atlas/', label: 'The Atlas' },
+  { href: '/grounds/', label: 'Grounds & Plates' },
+];
+const links = site.links.filter((l) => l.url);
+// footer year from the build date, so it never goes stale
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <slot name="head" />
+  </head>
+  <body data-theme={theme}>
+    <nav class:list={['site-nav', { 'over-image': navOverImage }]} aria-label="Main">
+      <a class="home-link" href="/">{site.name}</a>
+      <ul>
+        {pages.map((p) => (
+          <li><a href={p.href} aria-current={path.startsWith(p.href) ? 'page' : undefined}>{p.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <span>© {year} {site.fullName}</span>
+      {links.length > 0 && (
+        <ul>
+          {links.map((l) => <li><a href={l.url} rel="me noopener" target="_blank">{l.label}</a></li>)}
+        </ul>
+      )}
+    </footer>
+  </body>
+</html>

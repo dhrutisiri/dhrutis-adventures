@@ -1,0 +1,124 @@
+---
+import Base from '../../layouts/Base.astro';
+import SplitTitle from '../../components/SplitTitle.astro';
+import '../../styles/atlas.css';
+import { trips, bucketList } from '../../data/trips';
+import { worldMap, routeStops } from '../../lib/geo';
+
+const map = worldMap(trips);
+const fmt = (d?: string) => d ? new Date(d + 'T12:00').toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : undefined;
+const ordered = [...trips].sort((a, b) => ((b.start ?? '0') > (a.start ?? '0') ? 1 : -1));
+const alaska = trips.find((t) => t.slug === 'alaska');
+---
+<Base title="The Atlas" theme="atlas" description="Every trip Dhruti has taken, mapped stop by stop.">
+  <SplitTitle title="The Atlas" line="Every trip I've taken, mapped stop by stop. Pick a stamp to open the route." image={alaska?.hero} />
+
+  <section class="world wrap" aria-labelledby="map-h">
+    <h2 id="map-h" class="visually-hidden">World map of trips</h2>
+    <div class="map-box">
+      <svg class="map-svg" viewBox={`0 0 ${map.width} ${map.height}`} role="img" aria-label="World map with a stamp for each trip">
+        <path class="sphere-fill" d={map.sphere} />
+        <path class="graticule" d={map.graticule} />
+        <path class="land" d={map.land} />
+        <path class="lakes" d={map.lakes} />
+        <path class="borders" d={map.borders} />
+        <path class="sphere" d={map.sphere} />
+        {map.markers.map((m) => (
+          <a href={`/atlas/${m.slug}/`} class:list={['stamp', m.status]} aria-label={`${m.name}${m.status === 'upcoming' ? ', upcoming' : ''}`}>
+            <circle cx={m.x} cy={m.y} r="11" class="ring" />
+            <circle cx={m.x} cy={m.y} r="3.2" class="dot" />
+            <text x={m.x + 15} y={m.y + 4} class="map-label">{m.name}</text>
+          </a>
+        ))}
+        <g class="compass" transform={`translate(70 ${map.height - 70})`} aria-hidden="true">
+          <circle r="26" />
+          <path d="M0,-34 L6,0 L0,34 L-6,0 Z" />
+          <path d="M-34,0 L0,5 L34,0 L0,-5 Z" class="ew" />
+          <text y="-38" class="map-label" text-anchor="middle">N</text>
+        </g>
+      </svg>
+    </div>
+    <p class="legend small"><span class="lg logged"></span> Logged <span class="lg upcoming"></span> Coming up</p>
+  </section>
+
+  <div class="wrap lower">
+    <section class="index" aria-labelledby="trips-h">
+      <h2 id="trips-h">Trips</h2>
+      <ol>
+        {ordered.map((t) => (
+          <li>
+            <a href={`/atlas/${t.slug}/`} class:list={['tile', { photo: t.hero }]}>
+              {t.hero && <img src={`${t.hero.src}-800.webp`} alt="" loading="lazy" />}
+              <span class="name">{t.name}</span>
+              <span class="sub">{t.subtitle}</span>
+              <span class="when small">
+                {t.status === 'upcoming' ? `Coming up ${fmt(t.start)}` : (fmt(t.start) ?? 'Dates to add')}, {routeStops(t).length} stops
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    {bucketList.length > 0 && (
+      <aside class="bucket" aria-labelledby="bucket-h">
+        <h2 id="bucket-h">Places to go</h2>
+        <ul>{bucketList.map((p) => <li>{p}</li>)}</ul>
+      </aside>
+    )}
+  </div>
+</Base>
+
+<style>
+  .index ol { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1.4rem; }
+  .index li { border: 0 !important; padding: 0 !important; }
+  .tile {
+    position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: .2rem;
+    min-height: 300px; padding: 1.4rem; overflow: hidden; isolation: isolate; text-decoration: none;
+    background: #d6c39b; border: 1px dashed var(--ink); color: var(--ink);
+  }
+  .tile.photo { border: 8px solid #f3ecda; color: #f7f1e1; box-shadow: 0 18px 34px -18px rgba(19,32,37,.7); }
+  .tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform .6s ease; }
+  .tile.photo::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 35%, rgba(19,32,37,.82)); }
+  .tile:hover img { transform: scale(1.04); }
+  .tile .name { font-family: var(--font-display); font-size: var(--step-3); line-height: 1; }
+  .tile.photo .when { color: #e6dac1; }
+  @media (prefers-reduced-motion: reduce) { .tile img { transition: none; } }
+
+  .world { margin-top: 3rem; }
+  .map-box { border: 1px solid var(--line); padding: clamp(0.5rem, 2vw, 1.5rem); background: rgba(255,255,255,0.12); }
+  .stamp .ring { fill: rgba(126, 8, 8, 0.08); stroke: var(--accent); stroke-width: 1.5; }
+  .stamp .dot { fill: var(--accent); }
+  .stamp.upcoming .ring { fill: none; stroke-dasharray: 3 2.5; stroke: var(--ink); }
+  .stamp.upcoming .dot { fill: var(--ink); }
+  .stamp .map-label { font-size: 15px; }
+  .stamp:hover .ring, .stamp:focus-visible .ring { stroke-width: 3; }
+  .stamp:focus-visible { outline: none; }
+  .compass circle { fill: none; stroke: var(--ink); stroke-width: 0.8; }
+  .compass path { fill: var(--ink); opacity: .85; }
+  .compass .ew { opacity: .45; }
+  .compass text { font-size: 13px; }
+
+  .legend { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.75rem; }
+  .lg { width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-left: 0.75rem; }
+  .lg:first-child { margin-left: 0; }
+  .lg.logged { border: 1.5px solid var(--accent); background: rgba(126,8,8,.15); }
+  .lg.upcoming { border: 1.5px dashed var(--ink); }
+
+  .lower { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 3rem; margin-top: 4rem; align-items: start; }
+  @media (max-width: 820px) { .lower { grid-template-columns: 1fr; } }
+  .lower:not(:has(.bucket)) { grid-template-columns: 1fr; }
+  h2 { font-size: var(--step-3); margin-bottom: 1rem; }
+  .index .sub { font-family: var(--font-map); font-style: italic; font-size: var(--step-1); }
+  .index a:hover .name { text-decoration: underline; text-decoration-thickness: 1px; }
+
+
+  .bucket {
+    background: #efe5cf;
+    padding: 1.75rem 2rem 2rem;
+    transform: rotate(-1.2deg);
+    box-shadow: 0 1px 0 rgba(0,0,0,.08), 0 10px 24px -14px rgba(68,55,43,.5);
+  }
+  .bucket h2 { font-family: var(--font-hand); font-size: 1.4rem; line-height: 1.6; }
+  .bucket ul { margin: 0; padding-left: 1.2rem; font-family: var(--font-hand); font-size: 1rem; line-height: 2.2; }
+</style>

@@ -1,0 +1,365 @@
+---
+import Base from '../../layouts/Base.astro';
+import Spine from '../../components/Spine.astro';
+import LibraryScene from '../../components/LibraryScene.astro';
+import { seriesStyles, styleFor, motifPaths } from '../../data/seriesStyle';
+import { books, ratings, type Shelf } from '../../data/books';
+
+const shelves: { id: Shelf; label: string }[] = [
+  { id: 'read', label: 'Read' },
+  { id: 'reading', label: 'Reading now' },
+  { id: 'tbr', label: 'Want to read' },
+  { id: 'dnf', label: 'Did not finish' },
+];
+const counts = Object.fromEntries(shelves.map((s) => [s.id, books.filter((b) => b.shelf === s.id).length]));
+const genres = [...new Set(books.map((b) => b.genre))].sort();
+const reading = books.filter((b) => b.shelf === 'reading');
+
+// keep series in reading order on the shelf
+const ordered = [...books].sort((a, b) => {
+  const sa = a.series?.name ?? a.title;
+  const sb = b.series?.name ?? b.title;
+  if (sa !== sb) return sa.localeCompare(sb);
+  return (a.series?.number ?? 0) - (b.series?.number ?? 0);
+});
+
+const seriesNames = [...new Set(books.filter((b) => b.series).map((b) => b.series!.name))];
+const series = seriesNames.map((name) => ({
+  name,
+  books: books.filter((b) => b.series?.name === name).sort((a, b) => a.series!.number - b.series!.number),
+}));
+
+// ledger by finish year
+const finished = books.filter((b) => b.finished && !b.sample);
+const years = [...new Set(finished.map((b) => b.finished!.slice(0, 4)))].sort().reverse();
+const ledger = years.map((y) => {
+  const list = finished.filter((b) => b.finished!.startsWith(y));
+  return {
+    year: y,
+    count: list.length,
+    pages: list.reduce((n, b) => n + b.pages, 0),
+    obsessed: list.filter((b) => b.rating === 'obsessed').length,
+    dnf: list.filter((b) => b.rating === 'dnf').length,
+  };
+});
+
+// one shelf per series, in the order set in seriesStyle, then the standalones
+const order = Object.keys(seriesStyles);
+const rows = [
+  ...series.sort((a, b) => (order.indexOf(a.name) + 99 * +(order.indexOf(a.name) < 0)) - (order.indexOf(b.name) + 99 * +(order.indexOf(b.name) < 0)))
+    .map((s) => ({ name: s.name, books: s.books, read: s.books.filter((b) => b.shelf === 'read').length })),
+  { name: 'Standalones', books: books.filter((b) => !b.series), read: books.filter((b) => !b.series && b.shelf === 'read').length },
+].filter((r) => r.books.length);
+const totalRead = books.filter((b) => b.shelf === 'read').length;
+const totalPages = books.filter((b) => b.shelf === 'read').reduce((n, b) => n + b.pages, 0);
+const ribbonColors: Record<string, string> = { obsessed: '#e3bd57', reread: '#c9a24a', glad: '#8fa27a', struggled: '#8c7a5a', dnf: '#9a3324' };
+---
+<Base title="The Library" theme="library" navOverImage description="Dhruti's book reviews, mostly fantasy.">
+  <header class="hero">
+    <LibraryScene />
+    <div class="hero-text wrap">
+      <svg class="crest" viewBox="0 0 24 24" aria-hidden="true"><path d={motifPaths.antlers} /></svg>
+      <h1>The Library</h1>
+      <svg class="flourish" viewBox="0 0 420 28" aria-hidden="true">
+        <path d="M0 14H150M270 14H420M150 14c12 0 18-10 30-10s14 10 30 10 18-10 30-10 18 10 30 10M150 14c12 0 18 10 30 10s14-10 30-10 18 10 30 10 18-10 30-10" />
+        <path class="gem" d="M210 6l8 8-8 8-8-8z" />
+      </svg>
+      <p class="lede">Reviews from my shelf, mostly fantasy. {totalRead} books and {totalPages.toLocaleString('en-US')} pages so far.</p>
+      <div class="now">
+        {reading.length > 0 ? reading.map((b) => (
+          <p>Reading now: <a href={`/library/${b.slug}/`}><cite>{b.title}</cite></a>
+            {b.progress && <span class="progress" style={`--p:${Math.round((b.progress / b.pages) * 100)}%`}><span class="visually-hidden">page {b.progress} of {b.pages}</span></span>}
+          </p>
+        )) : <p class="small">Nothing on the nightstand right now.</p>}
+      </div>
+    </div>
+  </header>
+
+  <section class="wrap shelves" aria-label="Bookshelf">
+    <div class="controls ui" role="group" aria-label="Filter the shelf">
+      <div class="tabs">
+        {shelves.map((s, i) => (
+          <button type="button" data-shelf={s.id} aria-pressed={i === 0 ? 'true' : 'false'} disabled={counts[s.id] === 0}>
+            {s.label} <span class="count">{counts[s.id]}</span>
+          </button>
+        ))}
+      </div>
+      {genres.length > 1 && (
+        <label>Genre
+          <select data-genre-filter>
+            <option value="">All</option>
+            {genres.map((g) => <option value={g}>{g}</option>)}
+          </select>
+        </label>
+      )}
+    </div>
+
+    <div class="case">
+      <svg class="crown" viewBox="0 0 1000 70" preserveAspectRatio="none" aria-hidden="true">
+        <path class="wood" d="M0 70V40Q0 30 12 30H400Q440 30 460 12Q480 0 500 0Q520 0 540 12Q560 30 600 30H988Q1000 30 1000 40V70Z" />
+        <path class="gilt" d="M20 44H410Q446 44 468 24Q484 12 500 12Q516 12 532 24Q554 44 590 44H980" />
+      </svg>
+      <svg class="crest-small" viewBox="0 0 24 24" aria-hidden="true"><path d={motifPaths.antlers} /></svg>
+      <span class="candle left" aria-hidden="true"><span class="flame"></span></span>
+      <span class="candle right" aria-hidden="true"><span class="flame"></span></span>
+      <div class="inner" data-shelf-list>
+        {rows.map((r) => {
+          const st = r.name === 'Standalones' ? styleFor() : styleFor(r.name);
+          return (
+            <div class="group" data-row>
+              <div class="books">{r.books.map((b) => <Spine book={b} />)}<span class="bookend" aria-hidden="true"></span></div>
+              <span class="plaque">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d={motifPaths[st.motif]} /></svg>
+                <span class="pname">{r.name}</span>
+                <span class="pcount">{r.read}/{r.books.length}</span>
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+
+    <div class="key ui">
+      <span class="key-label">The ribbon in each book is my verdict:</span>
+      {Object.entries(ratings).map(([k, v]) => <span class="key-item"><span class="dot" style={`background:${ribbonColors[k]}`}></span>{v}</span>)}
+    </div>
+  </section>
+
+  {series.length > 0 && (
+    <section class="wrap series" aria-labelledby="series-h">
+      <h2 id="series-h">Series</h2>
+      <ul>
+        {rows.filter((r) => r.name !== 'Standalones').map((s) => {
+          const st = styleFor(s.name);
+          return (
+          <li style={`--foil:${st.foil}; --cloth:${st.cloths[0]}`}>
+            <span class="emblem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={motifPaths[st.motif]} /></svg></span>
+            <span class="name">{s.name}<span class="small author">{s.books[0].author}</span></span>
+            <span class="marks">
+              {s.books.map((b) => (
+                <a href={`/library/${b.slug}/`} class:list={['mark', { done: b.shelf === 'read' }]} title={b.title}>
+                  <span class="visually-hidden">{b.title}{b.shelf === 'read' ? ', read' : ''}</span>
+                </a>
+              ))}
+            </span>
+            <span class="small">{s.read} of {s.books.length} read</span>
+          </li>
+        );})}
+      </ul>
+    </section>
+  )}
+
+  {ledger.length > 0 && (
+    <section class="wrap ledger" aria-labelledby="ledger-h">
+      <h2 id="ledger-h">Reading ledger</h2>
+      <table>
+        <thead><tr><th scope="col">Year</th><th scope="col">Books</th><th scope="col">Pages</th><th scope="col">Obsessed</th><th scope="col">DNF</th></tr></thead>
+        <tbody>
+          {ledger.map((l) => (
+            <tr><th scope="row">{l.year}</th><td>{l.count}</td><td>{l.pages.toLocaleString('en-US')}</td><td>{l.obsessed}</td><td>{l.dnf}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  )}
+</Base>
+
+<script>
+  const list = document.querySelector<HTMLElement>('[data-shelf-list]')!;
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('.tabs button')];
+  const genre = document.querySelector<HTMLSelectElement>('[data-genre-filter]');
+  let shelf = 'read';
+  function apply() {
+    for (const el of list.querySelectorAll<HTMLElement>('.spine')) {
+      const ok = el.dataset.shelf === shelf && (!genre || !genre.value || el.dataset.genre === genre.value);
+      el.hidden = !ok;
+    }
+    for (const row of list.querySelectorAll<HTMLElement>('[data-row]')) {
+      row.hidden = !row.querySelector('.spine:not([hidden])');
+    }
+  }
+  tabs.forEach((t) => t.addEventListener('click', () => {
+    shelf = t.dataset.shelf!;
+    tabs.forEach((x) => x.setAttribute('aria-pressed', String(x === t)));
+    apply();
+  }));
+  genre?.addEventListener('change', apply);
+  apply();
+</script>
+
+<style>
+  /* faint gilt damask behind everything below the hero */
+  :global(body[data-theme='library']) {
+    background-color: var(--bg);
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='128' viewBox='0 0 96 128'%3E%3Cg fill='none' stroke='%23c9a24a' stroke-opacity='.09' stroke-width='1'%3E%3Cpath d='M48 0C72 24 72 40 48 64C24 88 24 104 48 128M48 0C24 24 24 40 48 64C72 88 72 104 48 128'/%3E%3Cpath d='M0 64C24 40 24 24 0 0M96 64C72 40 72 24 96 0M0 64C24 88 24 104 0 128M96 64C72 88 72 104 96 128'/%3E%3Cpath d='M48 54l5 10-5 10-5-10z M48 30c4 4 4 8 0 12c-4-4-4-8 0-12z M48 86c4 4 4 8 0 12c-4-4-4-8 0-12z'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  .hero {
+    position: relative;
+    min-height: min(88vh, 820px);
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    margin-top: calc(-1 * var(--nav-h, 0px));
+  }
+  .hero-text { position: relative; z-index: 1; padding-bottom: 3.5rem; padding-top: 8rem; text-align: center; }
+  .crest { width: 56px; height: 56px; display: block; margin: 0 auto .5rem; }
+  .crest path, .crest-small path { fill: none; stroke: #d4af5a; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+  h1 {
+    font-size: clamp(3.5rem, 11vw, 8.5rem);
+    line-height: .95;
+    letter-spacing: .01em;
+    color: #f3e7c4;
+    text-shadow: 0 2px 30px rgba(0,0,0,.6);
+  }
+  .flourish { width: min(420px, 80%); height: 28px; display: block; margin: 1.1rem auto 1.2rem; }
+  .flourish path { fill: none; stroke: #c9a24a; stroke-width: 1.2; }
+  .flourish .gem { fill: #c9a24a; }
+  .lede { margin: 0 auto; font-size: var(--step-1); color: #e8dcc0; max-width: 34ch; font-style: italic; }
+  .now { margin-top: 1.2rem; }
+  .now p { margin: 0 auto; }
+  .now cite { font-style: italic; }
+  .progress {
+    display: inline-block; vertical-align: middle; margin-left: .75rem;
+    width: 8rem; height: 3px; background: var(--line);
+    background-image: linear-gradient(var(--accent), var(--accent));
+    background-size: var(--p) 100%; background-repeat: no-repeat;
+  }
+
+  .shelves { margin-top: 2.5rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; align-items: center; margin-bottom: 2.5rem; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+  .tabs button {
+    font: inherit; font-size: 0.95rem; color: var(--muted); background: none; border: 0; padding: 0.3rem 0;
+    border-bottom: 1px solid transparent; cursor: pointer;
+  }
+  .tabs button[aria-pressed='true'] { color: var(--ink); border-bottom-color: var(--accent); }
+  .tabs button:disabled { opacity: .45; cursor: default; }
+  .count { color: var(--muted); font-size: 0.8rem; margin-left: 0.2rem; }
+  label { font-size: 0.9rem; color: var(--muted); display: flex; gap: 0.5rem; align-items: center; }
+  select { font: inherit; color: var(--ink); background: var(--bg-2); border: 1px solid var(--line); padding: 0.3rem 0.5rem; }
+
+  /* the bookcase: carved walnut frame, a dark back panel, candlelight from the top */
+  .case {
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .22' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .06 0 0 0 0 .02 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='400' height='200' filter='url(%23g)'/%3E%3C/svg%3E");
+    position: relative;
+    margin-top: 40px;
+    padding: 26px 26px 22px;
+    background: var(--grain), linear-gradient(90deg, #3a2414, #4c3019 20%, #3f2816 50%, #4c3019 80%, #3a2414);
+    border-radius: 2px;
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,.7), inset 0 0 0 1px rgba(201,162,74,.25), inset 0 0 0 6px #2c1b0e, inset 0 0 0 7px rgba(201,162,74,.35);
+  }
+  .crown { position: absolute; left: -12px; right: -12px; top: -40px; width: calc(100% + 24px); height: 48px; }
+  .crown .wood { fill: #4a2f18; }
+  .crown .gilt { fill: none; stroke: #c9a24a; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+  .crest-small { position: absolute; left: 50%; top: -38px; width: 30px; height: 30px; transform: translateX(-50%); }
+  .inner {
+    position: relative;
+    background:
+      radial-gradient(ellipse 60% 40% at 12% 0, rgba(255,186,90,.20), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 88% 0, rgba(255,186,90,.20), transparent 70%),
+      linear-gradient(#120b06, #1d130b 30%, #160e08);
+    box-shadow: inset 0 12px 30px rgba(0,0,0,.8), inset 14px 0 24px rgba(0,0,0,.6), inset -14px 0 24px rgba(0,0,0,.6);
+  }
+  /* one continuous shelf; groups wrap onto the next ledge. Each ledge is painted every 300px. */
+  .inner {
+    display: flex; flex-wrap: wrap; align-items: flex-end;
+    padding: 0 22px;
+    gap: 0 34px;
+    --row: 300px;
+  }
+  .inner::after { content: ''; flex: 1 0 auto; }
+  .inner {
+    background:
+      repeating-linear-gradient(to bottom, transparent 0 calc(var(--row) - 30px), #6a4523 calc(var(--row) - 30px), #55361c calc(var(--row) - 20px), #3a2414 calc(var(--row) - 9px), #1a0f06 calc(var(--row) - 1px), transparent var(--row)),
+      radial-gradient(ellipse 60% 40% at 12% 0, rgba(255,186,90,.20), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 88% 0, rgba(255,186,90,.20), transparent 70%),
+      linear-gradient(#120b06, #1d130b 30%, #160e08);
+  }
+  .group { position: relative; height: var(--row); padding-bottom: 30px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .books { display: flex; align-items: flex-end; gap: 2px; height: calc(var(--row) - 30px); }
+  .books :global(.spine) { height: 100%; }
+  .group .plaque { position: absolute; bottom: 4px; left: 0; }
+  .bookend {
+    width: 14px; height: 120px; margin-left: 3px; align-self: flex-end;
+    background: linear-gradient(90deg, #8a6a24, #e2c06a 40%, #9c7a2e);
+    clip-path: polygon(0 100%, 0 20%, 30% 0, 100% 0, 100% 100%);
+    box-shadow: 2px 0 3px rgba(0,0,0,.5);
+  }
+  .plaque {
+    display: inline-flex; align-items: center; gap: .55rem;
+    font-family: var(--font-ui); font-size: .72rem; letter-spacing: .02em;
+    color: #2a1a08;
+    padding: 3px 12px;
+    background: linear-gradient(#f0d58a, #c9a24a 50%, #9c7a2e);
+    border-radius: 2px;
+    box-shadow: inset 0 0 0 1px rgba(255,240,200,.5), 0 1px 2px rgba(0,0,0,.6);
+  }
+  .plaque svg { width: 14px; height: 14px; }
+  .plaque path { fill: none; stroke: #2a1a08; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .pname { font-weight: 600; }
+  .pcount { opacity: .75; }
+
+  .candle {
+    position: absolute; top: -34px; width: 10px; height: 30px; z-index: 2;
+    background: linear-gradient(90deg, #d9ccae, #f3ead5 40%, #c8b996);
+    border-radius: 2px 2px 0 0;
+  }
+  .candle::after { content: ''; position: absolute; left: -8px; right: -8px; bottom: -5px; height: 6px; background: linear-gradient(#e2c06a, #8a6a24); border-radius: 3px; }
+  .candle.left { left: 7%; }
+  .candle.right { right: 7%; }
+  .flame {
+    position: absolute; left: 50%; top: -15px; width: 8px; height: 15px; transform: translateX(-50%);
+    background: radial-gradient(ellipse at 50% 70%, #fff6d0, #ffcf6a 45%, rgba(255,140,40,.0) 72%);
+    border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+    box-shadow: 0 0 22px 10px rgba(255,180,80,.22);
+    animation: flicker 3.2s ease-in-out infinite;
+  }
+  @keyframes flicker { 0%,100% { transform: translateX(-50%) scale(1); } 40% { transform: translateX(-52%) scale(1.06,.94); } 70% { transform: translateX(-48%) scale(.96,1.05); } }
+  @media (prefers-reduced-motion: reduce) { .flame { animation: none; } }
+
+  .key { margin-top: 1.6rem; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: .85rem; color: var(--muted); }
+  .key-item { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--ink); }
+  .dot { width: 7px; height: 16px; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%); }
+
+  h2 { font-size: var(--step-3); margin-bottom: 1.25rem; }
+  .series { margin-top: 5.5rem; }
+  .series ul { list-style: none; padding: 0; margin: 0; }
+  .series li {
+    display: grid; grid-template-columns: 3rem minmax(10rem, 18rem) 1fr auto; gap: 1.1rem; align-items: center;
+    padding: 1rem 0; border-top: 1px solid var(--line);
+  }
+  .emblem {
+    width: 3rem; height: 3rem; border-radius: 50%;
+    display: grid; place-items: center;
+    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--cloth) 70%, white 10%), var(--cloth));
+    box-shadow: inset 0 0 0 1px var(--foil), inset 0 0 0 4px var(--cloth), inset 0 0 0 5px color-mix(in srgb, var(--foil) 50%, transparent);
+  }
+  .emblem svg { width: 22px; height: 22px; }
+  .emblem path { fill: none; stroke: var(--foil); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+  .series .name { font-size: var(--step-1); display: flex; flex-direction: column; }
+  .author { color: var(--muted); font-family: var(--font-ui); font-size: .8rem; margin-top: .15rem; }
+  .marks { display: flex; gap: 6px; flex-wrap: wrap; }
+  .mark {
+    width: 12px; height: 30px; border: 1px solid var(--foil);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+  }
+  .mark.done { background: var(--foil); }
+  @media (max-width: 640px) {
+    .series li { grid-template-columns: 3rem 1fr; }
+    .series .marks, .series li > .small { grid-column: 2; }
+    .case { padding: 18px 12px 14px; }
+    .inner { padding: 0 10px; gap: 0 18px; }
+    .group { max-width: 100%; }
+    .books { overflow-x: auto; overflow-y: hidden; padding-top: 20px; scrollbar-width: none; }
+    .group .plaque { left: 0; }
+    .plaque { font-size: .64rem; }
+    .candle { display: none; }
+  }
+
+  .ledger { margin-top: 5rem; }
+  table { border-collapse: collapse; font-family: var(--font-ui); width: 100%; max-width: 40rem; }
+  th, td { text-align: left; padding: 0.6rem 1rem 0.6rem 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  thead th { font-weight: 400; color: var(--muted); font-size: var(--step--1); }
+</style>

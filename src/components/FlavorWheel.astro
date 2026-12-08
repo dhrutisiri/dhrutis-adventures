@@ -1,0 +1,25 @@
+---
+import { wheel, noteCategory } from '../data/grounds';
+interface Props { notes: string[] }
+const { notes } = Astro.props;
+const hit = new Set(notes.map(noteCategory).filter(Boolean));
+const R = 90, r0 = 38, n = wheel.length;
+const arc = (i: number, ro: number, ri: number) => {
+  const a0 = (i / n) * Math.PI * 2 - Math.PI / 2;
+  const a1 = ((i + 1) / n) * Math.PI * 2 - Math.PI / 2;
+  const p = (a: number, rr: number) => `${(100 + rr * Math.cos(a)).toFixed(1)},${(100 + rr * Math.sin(a)).toFixed(1)}`;
+  return `M${p(a0, ri)} L${p(a0, ro)} A${ro},${ro} 0 0 1 ${p(a1, ro)} L${p(a1, ri)} A${ri},${ri} 0 0 0 ${p(a0, ri)} Z`;
+};
+const mid = (i: number, rr: number) => {
+  const a = ((i + 0.5) / n) * Math.PI * 2 - Math.PI / 2;
+  return { x: 100 + rr * Math.cos(a), y: 100 + rr * Math.sin(a) };
+};
+---
+<svg class="wheel" viewBox="0 0 200 200" role="img" aria-label={`Flavor wheel. Notes fall under ${[...hit].join(', ') || 'no listed category'}.`}>
+  {wheel.map((w, i) => (
+    <g>
+      <path d={arc(i, R, r0)} fill={hit.has(w.name) ? w.color : 'none'} stroke="currentColor" stroke-width="0.6" opacity={hit.has(w.name) ? 1 : 0.5} />
+      <text x={mid(i, (R + r0) / 2).x} y={mid(i, (R + r0) / 2).y + 3} text-anchor="middle" font-size="8.5" font-family="Libre Franklin, Arial, sans-serif" fill={hit.has(w.name) ? '#21170f' : 'currentColor'} opacity={hit.has(w.name) ? 1 : 0.6}>{w.name}</text>
+    </g>
+  ))}
+</svg>

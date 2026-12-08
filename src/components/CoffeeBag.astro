@@ -1,0 +1,29 @@
+---
+// Drawn bag for any coffee without a photo. Roast sets the dots, the hash of the name sets the paper.
+import type { Bean } from '../data/grounds';
+interface Props { bean: Bean; size?: number }
+const { bean, size = 120 } = Astro.props;
+let h = 0;
+for (const c of bean.slug) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+const papers = [
+  { bag: '#b88d5f', edge: '#8e6a44', label: '#efe3d0', ink: '#2c1d12' },
+  { bag: '#2b2420', edge: '#16110e', label: '#d9b98c', ink: '#21170f' },
+  { bag: '#e8dcc6', edge: '#bfae90', label: '#5b3a26', ink: '#efe3d0' },
+  { bag: '#5e6b45', edge: '#434d31', label: '#efe3d0', ink: '#2c1d12' },
+];
+const p = papers[h % papers.length];
+const dots = { light: 1, medium: 2, dark: 3 }[bean.roast];
+const crimp = Array.from({ length: 13 }, (_, i) => `${10 + i * 7.5},${i % 2 ? 22 : 18}`).join(' L');
+---
+<svg class="bag" viewBox="0 0 120 170" width={size} height={size * 170 / 120} role="img" aria-label={`${bean.origin} ${bean.name}, ${bean.roast} roast`}>
+  <path d={`M10,18 L${crimp} L100,18 L106,160 Q60,168 14,160 Z`} fill={p.bag} stroke={p.edge} stroke-width="1.2" />
+  <path d="M12,30 L108,30" stroke={p.edge} stroke-width="0.8" opacity=".6" />
+  <circle cx="60" cy="44" r="5" fill="none" stroke={p.edge} stroke-width="1" />
+  <rect x="22" y="62" width="76" height="70" fill={p.label} />
+  <text x="60" y="88" text-anchor="middle" fill={p.ink} font-family="Libre Caslon Display, Georgia, serif" font-size="15">{bean.origin}</text>
+  <text x="60" y="103" text-anchor="middle" fill={p.ink} font-family="Libre Franklin, Arial, sans-serif" font-size="7.5">{bean.name.length > 18 ? bean.name.slice(0, 17) + '…' : bean.name}</text>
+  {bean.process && <text x="60" y="114" text-anchor="middle" fill={p.ink} font-family="Libre Franklin, Arial, sans-serif" font-size="6.5" opacity=".75">{bean.process}</text>}
+  {[0, 1, 2].map((i) => (
+    <circle cx={51 + i * 9} cy="123" r="2.6" fill={i < dots ? p.ink : 'none'} stroke={p.ink} stroke-width="0.8" />
+  ))}
+</svg>

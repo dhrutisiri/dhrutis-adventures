@@ -1,0 +1,21 @@
+@import '@fontsource/im-fell-english/400.css';
+@import '@fontsource/im-fell-english/400-italic.css';
+@import '@fontsource/homemade-apple/400.css';
+
+/* paper grain, drawn with an svg noise filter, no image download */
+body[data-theme='atlas'] {
+  background-color: var(--bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .18 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.map-svg { width: 100%; height: auto; }
+.map-svg .sphere-fill { fill: #e9e3cf; }
+.map-svg .sphere { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+.map-svg .sphere-outer { fill: none; stroke: var(--ink); stroke-width: 0.5; }
+.map-svg .graticule { fill: none; stroke: var(--sand); stroke-width: 0.5; stroke-dasharray: 2 3; }
+.map-svg .land { fill: #d6c39b; fill-rule: evenodd; stroke: var(--ink); stroke-width: 0.7; stroke-linejoin: round; }
+.trip-map .land { stroke-width: 1.1; }
+.map-svg .lakes { fill: #e9e3cf; fill-rule: evenodd; stroke: var(--ink); stroke-width: 0.4; }
+.map-svg .borders { fill: none; stroke: var(--umber); stroke-width: 0.5; stroke-dasharray: 3 2 1 2; opacity: .7; }
+.map-svg .states { fill: none; stroke: var(--umber); stroke-width: 0.4; stroke-dasharray: 2 3; opacity: .6; }
+.map-label { font-family: var(--font-map); fill: var(--ink); }

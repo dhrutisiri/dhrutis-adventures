@@ -1,0 +1,173 @@
+---
+import Base from '../../layouts/Base.astro';
+import Spine from '../../components/Spine.astro';
+import LibraryScene from '../../components/LibraryScene.astro';
+import { styleFor, motifPaths } from '../../data/seriesStyle';
+import { books, ratings, spoilerNote, seriesLabel, type Book } from '../../data/books';
+import { beans } from '../../data/grounds';
+import { trips } from '../../data/trips';
+
+export function getStaticPaths() {
+  return books.map((b) => ({ params: { slug: b.slug }, props: { book: b } }));
+}
+
+const { book } = Astro.props as { book: Book };
+const note = spoilerNote(book);
+const label = seriesLabel(book);
+const r = book.review;
+const coffee = book.pairing?.coffee ? beans.find((b) => b.slug === book.pairing!.coffee) : undefined;
+const trip = book.pairing?.trip ? trips.find((t) => t.slug === book.pairing!.trip) : undefined;
+
+const inSeries = book.series
+  ? books.filter((b) => b.series?.name === book.series!.name).sort((a, b) => a.series!.number - b.series!.number)
+  : [];
+const i = inSeries.findIndex((b) => b.slug === book.slug);
+const prev = i > 0 ? inSeries[i - 1] : undefined;
+const next = i >= 0 && i < inSeries.length - 1 ? inSeries[i + 1] : undefined;
+const st = styleFor(book.series?.name);
+const shelfText = { reading: 'Reading now', read: 'Read', tbr: 'Want to read', dnf: 'Did not finish' }[book.shelf];
+---
+<Base title={book.title} theme="library" navOverImage description={`Dhruti's review of ${book.title} by ${book.author}.`}>
+  <div class="sky"><LibraryScene /></div>
+  <article class="wrap review" style={`--foil:${st.foil}; --cloth:${st.cloths[0]}`}>
+    <aside class="side">
+      <Spine book={book} large />
+    </aside>
+
+    <div class="body leaf">
+      <svg class="corner tl" viewBox="0 0 60 60" aria-hidden="true"><path d="M4 56V20Q4 4 20 4H56M10 50V22Q10 10 22 10H50M18 18q8 0 8 8M4 30q10 0 10-10" /></svg>
+      <svg class="corner tr" viewBox="0 0 60 60" aria-hidden="true"><path d="M4 56V20Q4 4 20 4H56M10 50V22Q10 10 22 10H50M18 18q8 0 8 8M4 30q10 0 10-10" /></svg>
+      <p class="crumb ui"><a href="/library/">The Library</a>{book.series && <span> / {book.series.name}</span>}</p>
+      <svg class="motif" viewBox="0 0 24 24" aria-hidden="true"><path d={motifPaths[st.motif]} /></svg>
+      <h1>{book.title}</h1>
+      <p class="by">{book.author}{label && <span>, {label.charAt(0).toLowerCase() + label.slice(1)}</span>}</p>
+
+      <div class="meta ui">
+        {book.rating
+          ? <span class:list={['verdict', book.rating]}>{ratings[book.rating]}</span>
+          : <span class="verdict none">{shelfText}</span>}
+        <span>{book.pages} pages</span>
+        {book.finished && <span>Finished {new Date(book.finished + 'T12:00').toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</span>}
+        {book.sample && <span class="sample-note">Sample review, replace with yours</span>}
+      </div>
+
+      {note && <p class="spoiler-note ui">{note}</p>}
+
+      {r ? (
+        <Fragment>
+          {r.worked?.length && <section><h2>What worked</h2>{r.worked.map((p) => <p>{p}</p>)}</section>}
+          {r.didnt?.length && <section><h2>What didn't</h2>{r.didnt.map((p) => <p>{p}</p>)}</section>}
+          {r.line && <figure class="line"><blockquote><p>{r.line}</p></blockquote></figure>}
+          {r.whoFor && <section><h2>Who should read it</h2><p>{r.whoFor}</p></section>}
+        </Fragment>
+      ) : (
+        <p class="pending">No review written yet.</p>
+      )}
+
+      {book.tropes?.length && (
+        <ul class="tropes ui" aria-label="Tropes and moods">{book.tropes.map((t) => <li>{t}</li>)}</ul>
+      )}
+
+      {(coffee || trip) && (
+        <div class="pairings">
+          {coffee && (
+            <p><span class="ui small">Read it with</span><br /><a href={`/grounds/#bean-${coffee.slug}`}>{coffee.origin} {coffee.name}, {coffee.roaster}</a></p>
+          )}
+          {trip && (
+            <p><span class="ui small">Where it felt real</span><br /><a href={`/atlas/${trip.slug}/`}>{trip.name}</a>{book.pairing?.tripNote && <span>, {book.pairing.tripNote}</span>}</p>
+          )}
+        </div>
+      )}
+
+      {r?.spoilers?.length && (
+        <details class="spoilers">
+          <summary>Spoilers. Open only if you've read it.</summary>
+          <div>{r.spoilers.map((p) => <p>{p}</p>)}</div>
+        </details>
+      )}
+
+      {(prev || next) && (
+        <nav class="series-nav ui" aria-label="Series">
+          {prev ? <a href={`/library/${prev.slug}/`}>Previous: <cite>{prev.title}</cite></a> : <span></span>}
+          {next && <a href={`/library/${next.slug}/`}>Next: <cite>{next.title}</cite></a>}
+        </nav>
+      )}
+    </div>
+  </article>
+</Base>
+
+<style>
+  .sky { position: absolute; inset: 0 0 auto 0; height: 520px; overflow: hidden; z-index: 0; }
+  .review {
+    position: relative; z-index: 1;
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 2rem 4rem;
+    padding-top: 13rem;
+  }
+  .side { padding-top: 10rem; }
+  /* the review sits on a parchment leaf, gilt corners and all */
+  .leaf {
+    --ink: #2b2216; --muted: #6b5a40; --accent: #7a5a1c; --line: #d2c19a; --bg-2: #e6d7b3;
+    position: relative;
+    color: var(--ink);
+    padding: clamp(2rem, 5vw, 4.5rem);
+    background:
+      radial-gradient(ellipse at 50% 40%, rgba(255,250,235,.55), rgba(0,0,0,0) 70%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='4' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .33 0 0 0 0 .15 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23p)'/%3E%3C/svg%3E"),
+      #efe3c4;
+    box-shadow: 0 30px 80px -20px rgba(0,0,0,.75), inset 0 0 60px rgba(120,85,30,.25), inset 0 0 0 1px rgba(122,90,28,.25);
+  }
+  .leaf a { color: #5a3f10; }
+  .leaf a:hover { color: #8a2a12; }
+  .corner { position: absolute; width: 60px; height: 60px; top: 14px; }
+  .corner path { fill: none; stroke: #a5843a; stroke-width: 1.2; }
+  .corner.tl { left: 14px; }
+  .corner.tr { right: 14px; transform: scaleX(-1); }
+  .motif { width: 34px; height: 34px; margin-bottom: .6rem; }
+  .motif path { fill: none; stroke: #8a6a24; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+  .crumb { font-size: var(--step--1); color: var(--muted); margin-bottom: 1.5rem; }
+  .crumb a { color: var(--muted); }
+  h1 { font-size: var(--step-5); max-width: 16ch; color: #1f1a10; }
+  .by { font-style: italic; font-size: var(--step-1); color: var(--muted); margin-top: 0.75rem; }
+  .meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; font-size: 0.9rem; color: var(--muted); margin: 1.5rem 0; }
+  .verdict { color: #1f1a10; background: #c9a24a; padding: 0.3rem 0.75rem; font-weight: 600; }
+  .verdict.obsessed { background: #e3bd57; }
+  .verdict.glad { background: #8fa27a; }
+  .verdict.struggled { background: #8c7a5a; color: #fff; }
+  .verdict.dnf { background: #7e2a1f; color: #f3e7c4; }
+  .verdict.none { background: none; color: var(--ink); border: 1px solid #a5843a; font-weight: 400; }
+  .spoiler-note { border-left: 2px solid #8a2a12; padding-left: 0.9rem; color: var(--ink); font-size: 0.95rem; }
+
+  section { margin-top: 2.5rem; display: flow-root; }
+  section:first-of-type > p:first-of-type::first-letter {
+    float: left; font-family: var(--font-display); font-size: 4.2em; line-height: .8; padding: .08em .12em 0 0; color: #7a5a1c;
+  }
+  h2 { font-size: var(--step-2); margin-bottom: 0.75rem; color: #7a5a1c; }
+  .line { margin: 3rem 0; padding: 1.5rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: center; }
+  .line blockquote { margin: 0 auto; font-family: var(--font-display); font-size: var(--step-3); line-height: 1.25; max-width: 24ch; }
+  .line p { margin-inline: auto; }
+  .line p::before { content: '“'; } .line p::after { content: '”'; }
+  .pending { color: var(--muted); font-style: italic; margin-top: 2rem; }
+
+  .tropes { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 2.5rem 0 0; font-size: 0.9rem; color: var(--muted); }
+  .tropes li::before { content: '◆'; color: #a5843a; font-size: 0.55rem; margin-right: 0.45rem; vertical-align: 0.15em; }
+
+  .pairings { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem 2rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .pairings p { margin: 0; font-size: var(--step-1); }
+
+  .spoilers { margin-top: 3rem; border: 1px solid #a5843a; background: rgba(120,85,30,.08); }
+  .spoilers summary { cursor: pointer; padding: 1rem 1.25rem; font-family: var(--font-ui); font-size: 0.95rem; }
+  .spoilers[open] summary { border-bottom: 1px solid var(--line); }
+  .spoilers div { padding: 1.25rem; }
+
+  .series-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 4rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: 0.95rem; }
+  .series-nav cite { font-family: var(--font-text); }
+
+  @media (max-width: 720px) {
+    .review { grid-template-columns: 1fr; padding-top: 9rem; }
+    .side { display: none; }
+    .sky { height: 380px; }
+    .corner { width: 40px; height: 40px; }
+  }
+</style>
