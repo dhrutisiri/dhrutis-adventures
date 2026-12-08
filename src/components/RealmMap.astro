@@ -110,9 +110,14 @@ const ticksY = Array.from({ length: 14 }, (_, i) => 48 + i * 48);
         <!-- the route: dashed, and inked in when the map comes into view -->
         <path class="route" d={route} mask="url(#ink-mask)" />
       </g>
+      <g class="traveller" aria-hidden="true">
+        <circle r="14" class="halo" />
+        <circle r="4.5" class="lamp" />
+        <animateMotion dur="16s" begin="indefinite" repeatCount="indefinite" path={route} keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1" />
+      </g>
 
       <!-- the Library: a keep in the Northern Wood -->
-      <a class="region" href="/library/" aria-label={`The Library, ${read} books reviewed`}>
+      <a class="region" data-region="library" href="/library/" aria-label={`The Library, ${read} books reviewed`}>
         <path class="area" d="M60,90 C200,60 420,70 500,120 S520,330 470,370 S200,400 90,360 S40,140 60,90 Z" />
         <g class="glyphs">
           {pines.map(([x, y, s]) => (
@@ -137,7 +142,7 @@ const ticksY = Array.from({ length: 14 }, (_, i) => 48 + i * 48);
       </a>
 
       <!-- Grounds & Plates: Hearthside, by the river -->
-      <a class="region" href="/grounds/" aria-label="Grounds and Plates, coffee and food">
+      <a class="region" data-region="grounds" href="/grounds/" aria-label="Grounds and Plates, coffee and food">
         <path class="area" d="M490,440 C540,400 700,400 720,450 S700,600 620,610 S470,560 490,440 Z" />
         <g class="glyphs">
           {houses.map(([x, y, s]) => (
@@ -155,7 +160,7 @@ const ticksY = Array.from({ length: 14 }, (_, i) => 48 + i * 48);
       </a>
 
       <!-- the Atlas: the Far Reaches -->
-      <a class="region" href="/atlas/" aria-label={`The Atlas, ${logged} trips mapped`}>
+      <a class="region" data-region="atlas" href="/atlas/" aria-label={`The Atlas, ${logged} trips mapped`}>
         <path class="area" d="M690,80 C860,50 1140,60 1150,120 S1160,330 1080,350 S760,360 700,320 S620,120 690,80 Z" />
         <g class="glyphs">
           {peaks.map((p) => { const g = peak(p); return <g><path class="peak" d={g.ridge} /><path d={g.hatch} /></g>; })}
@@ -172,6 +177,11 @@ const ticksY = Array.from({ length: 14 }, (_, i) => 48 + i * 48);
           <text x={t.at[0] + (t.at[2] === 'right' ? 13 : -13)} y={t.at[1] + 5} text-anchor={t.at[2] === 'right' ? 'start' : 'end'}>{t.name}</text>
         </a>
       ))}
+
+      <g class="clouds" aria-hidden="true">
+        <path d="M0,0 q18,-16 40,-6 q14,-14 34,-4 q20,-6 26,10 q-10,8 -30,4 h-56 q-20,2 -14,-4z" transform="translate(560 160)" />
+        <path d="M0,0 q14,-12 32,-5 q12,-11 28,-3 q16,-4 20,8 q-8,6 -24,3 h-44 q-16,2 -12,-3z" transform="translate(860 470) scale(1.2)" />
+      </g>
 
       <!-- compass rose with the stag at north -->
       <g class="ink rose" transform="translate(1064 612)">
@@ -200,21 +210,21 @@ const ticksY = Array.from({ length: 14 }, (_, i) => 48 + i * 48);
 
   <ul class="legend wrap">
     <li>
-      <a href="/library/">
+      <a href="/library/" data-for="library">
         <svg viewBox="-24 -24 48 48" aria-hidden="true"><path d="M-16,14 V-2 h4 v-3 h3 v3 h3 v-3 h3 v3 h3 v-3 h3 v3 h3 v-3 h3 v3 h4 V14 Z M-4,14 v-6 a4,4 0 0 1 8,0 v6" /></svg>
         <span class="name">The Library</span>
         <span class="desc">Reviews of what I'm reading, mostly fantasy. {read} books so far.</span>
       </a>
     </li>
     <li>
-      <a href="/atlas/">
+      <a href="/atlas/" data-for="atlas">
         <svg viewBox="-24 -24 48 48" aria-hidden="true"><path d="M-20,12 L-6,-12 L2,0 L8,-8 L20,12 M-2,-6 l-4,6 M10,-2 l-3,5" /></svg>
         <span class="name">The Atlas</span>
         <span class="desc">Every trip mapped stop by stop, with photos and notes. {logged} trips logged.</span>
       </a>
     </li>
     <li>
-      <a href="/grounds/">
+      <a href="/grounds/" data-for="grounds">
         <svg viewBox="-24 -24 48 48" aria-hidden="true"><path d="M-12,12 V-2 L0,-12 L12,-2 V12 Z M5,-6 V-14 h4 V-3 M7,-17 c-3,-3 3,-5 0,-8" /></svg>
         <span class="name">Grounds &amp; Plates</span>
         <span class="desc">Coffee by origin, café drinks near home, and what I've been cooking{coffees ? `. ${coffees} logged.` : '.'}</span>
@@ -233,11 +243,22 @@ const ticksY = Array.from({ length: 14 }, (_, i) => 48 + i * 48);
       if (entries.some((e) => e.isIntersecting)) {
         map.classList.remove('pending');
         map.classList.add('inked');
+        // the lantern sets off once the route has been drawn
+        setTimeout(() => map.querySelector<SVGAnimateMotionElement>('.traveller animateMotion')?.beginElement(), 3400);
         io.disconnect();
       }
     }, { threshold: 0.35 });
     io.observe(map);
   }
+  if (map && (still || !('IntersectionObserver' in window))) map.classList.add('resting');
+  // pointing at a legend entry lights its place on the map
+  document.querySelectorAll<HTMLElement>('.realm .legend a').forEach((a) => {
+    const region = document.querySelector(`.realm .region[data-region="${a.dataset.for}"]`);
+    const on = () => region?.classList.add('lit');
+    const off = () => region?.classList.remove('lit');
+    a.addEventListener('pointerenter', on); a.addEventListener('pointerleave', off);
+    a.addEventListener('focus', on); a.addEventListener('blur', off);
+  });
   // on phones the map scrolls sideways: start it centred on the route
   const sheet = document.querySelector<HTMLElement>('.realm .sheet');
   if (sheet && sheet.scrollWidth > sheet.clientWidth) sheet.scrollLeft = (sheet.scrollWidth - sheet.clientWidth) * 0.12;
@@ -280,8 +301,24 @@ const ticksY = Array.from({ length: 14 }, (_, i) => 48 + i * 48);
   .region .glyphs { fill: none; stroke: var(--accent); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; transition: stroke .35s ease; }
   .region .pine, .region .peak, .keep path:first-child { fill: #17231b; }
   .region .smoke { opacity: .7; }
-  .region:hover .area, .region:focus-visible .area { fill-opacity: .07; }
-  .region:hover .glyphs, .region:focus-visible .glyphs { stroke: var(--accent-hi); }
+  .region:hover .area, .region:focus-visible .area, .region.lit .area { fill-opacity: .08; }
+  .region:hover .glyphs, .region:focus-visible .glyphs, .region.lit .glyphs { stroke: var(--accent-hi); }
+  .region .glyphs { transform-box: fill-box; transform-origin: center bottom; transition: stroke .35s ease, transform .5s cubic-bezier(.2, .8, .2, 1); }
+  .region:hover .glyphs, .region.lit .glyphs { transform: translateY(-3px); }
+
+  .traveller { opacity: 0; transition: opacity .8s ease; }
+  .map.inked .traveller { opacity: 1; transition-delay: 3.4s; }
+  .traveller .halo { fill: var(--ember); opacity: .18; }
+  .traveller .lamp { fill: var(--accent-hi); }
+  @media (prefers-reduced-motion: no-preference) {
+    .traveller .halo { animation: glow 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes glow { 50% { transform: scale(1.5); opacity: .08; } }
+    .clouds { animation: clouds 40s ease-in-out infinite alternate; }
+    @keyframes clouds { to { transform: translateX(80px); } }
+    .smoke { animation: smoke 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
+    @keyframes smoke { 50% { transform: translateY(-3px) scaleX(1.25); opacity: .35; } }
+  }
+  .clouds path { fill: #1a281f; stroke: var(--accent); stroke-width: 1; opacity: .85; }
   .region:hover .label, .region:focus-visible .label { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
   .region:focus-visible, .pin:focus-visible { outline: none; }
   .region:focus-visible .area { stroke: var(--accent-hi); stroke-width: 2; stroke-dasharray: 6 6; }

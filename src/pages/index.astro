@@ -5,6 +5,7 @@ import { books } from '../data/books';
 import { trips } from '../data/trips';
 import { beans, cafeDrinks } from '../data/grounds';
 import RealmMap from '../components/RealmMap.astro';
+import Motes from '../components/Motes.astro';
 
 // lately: pulled from the other pages, samples skipped
 const reading = books.find((b) => b.shelf === 'reading');
@@ -45,7 +46,9 @@ const srcset = (base: string) => [1280, 1920, 2576].map((w) => `${base}-${w}.web
       <img class="layer cut" src="/media/home/hero-cut-1920.webp" srcset={srcset('/media/home/hero-cut')} sizes="max(100vw, 133svh)" alt="" />
       <span class="word front" aria-hidden="true">Adventures</span>
     </div>
+    <Motes class="hero-motes" count={56} />
     <p class="where">Turnagain Arm, Alaska</p>
+    <a class="scroll-cue" href="#about" aria-label="Scroll to the introduction"><span></span></a>
   </header>
 
   <script>
@@ -63,7 +66,7 @@ const srcset = (base: string) => [1280, 1920, 2576].map((w) => `${base}-${w}.web
     }
   </script>
 
-  <section class="about">
+  <section class="about" id="about">
     <img class="wash" src="/media/home/river-fog-1600.webp" alt="" aria-hidden="true" />
     <div class="wrap about-grid">
       <div class="about-text">{site.about.map((p) => <p>{p}</p>)}</div>
@@ -77,10 +80,15 @@ const srcset = (base: string) => [1280, 1920, 2576].map((w) => `${base}-${w}.web
 
   <RealmMap />
 
-  <section class="film" aria-label="Recent photos">
-    <ul>
-      {film.map((f) => <li><img src={`${f.src}-800.webp`} alt={f.alt} loading="lazy" /></li>)}
-    </ul>
+  <section class="film" aria-label="Recent photos" data-lightbox>
+    <div class="reel">
+      <ul>
+        {film.map((f) => <li><img src={`${f.src}-800.webp`} alt={f.alt} loading="lazy" /></li>)}
+      </ul>
+      <ul aria-hidden="true">
+        {film.map((f) => <li><img src={`${f.src}-800.webp`} alt="" loading="lazy" /></li>)}
+      </ul>
+    </div>
   </section>
 
   <section class="lately wrap" aria-labelledby="lately-h">
@@ -207,6 +215,16 @@ const srcset = (base: string) => [1280, 1920, 2576].map((w) => `${base}-${w}.web
   @media (max-aspect-ratio: 4/5) {
     .sub { right: auto; left: calc(-1 * var(--L) + var(--gutter)); top: auto; bottom: calc(100% - (100svh - var(--T)) + 4.5rem); font-size: 1.2rem; }
   }
+  :global(.hero-motes) { z-index: 6; }
+  .scroll-cue {
+    position: absolute; left: 50%; bottom: 1.6rem; z-index: 8; translate: -50% 0;
+    width: 26px; height: 42px; border: 1.5px solid rgba(240, 207, 134, .7); border-radius: 14px;
+  }
+  .scroll-cue span { position: absolute; left: 50%; top: 8px; width: 3px; height: 8px; margin-left: -1.5px; border-radius: 2px; background: var(--accent-hi); }
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-cue span { animation: cue 2.2s cubic-bezier(.5, 0, .2, 1) infinite; }
+    @keyframes cue { 0% { opacity: 0; transform: translateY(0); } 25% { opacity: 1; } 80% { opacity: 0; transform: translateY(14px); } 100% { opacity: 0; } }
+  }
   .where {
     position: absolute;
     right: var(--gutter);
@@ -254,10 +272,24 @@ const srcset = (base: string) => [1280, 1920, 2576].map((w) => `${base}-${w}.web
     opacity: .55;
   }
   .film::before { top: 6px; } .film::after { bottom: 6px; }
-  .film ul { list-style: none; margin: 0; padding: 0 12px; display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; }
+  .film { overflow: hidden; }
+  .reel { display: flex; width: max-content; }
+  .film ul { list-style: none; margin: 0; padding: 0 6px; display: flex; gap: 12px; }
+  .film img { cursor: zoom-in; }
+  /* the reel runs on its own; hover or focus holds it still */
+  @media (prefers-reduced-motion: no-preference) {
+    .reel { animation: reel 70s linear infinite; }
+    .film:hover .reel, .film:focus-within .reel { animation-play-state: paused; }
+    @keyframes reel { to { transform: translateX(-50%); } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .film { overflow-x: auto; }
+    .film ul[aria-hidden] { display: none; }
+  }
   .film li { flex: 0 0 auto; }
   .film img { height: 240px; width: auto; aspect-ratio: 3 / 4; object-fit: cover; filter: sepia(.18) contrast(1.05); opacity: .9; transition: opacity .3s; }
-  .film li:hover img { opacity: 1; }
+  .film li:hover img, .film img:focus-visible { opacity: 1; filter: none; }
+  .film img:focus-visible { outline-offset: -3px; }
 
   .lately { margin-top: 3.5rem; }
   .lately h2 { font-size: var(--step-2); margin-bottom: 1.25rem; }

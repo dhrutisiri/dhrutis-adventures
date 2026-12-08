@@ -51,6 +51,7 @@ const roastText = { light: 'Light roast', medium: 'Medium roast', dark: 'Dark ro
     <div class="bags" role="list">
       {beans.map((b, i) => (
         <button type="button" class="bag-btn" role="listitem" data-bean={b.slug} data-origin={b.origin} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`bean-${b.slug}`}>
+          <span class="steam" aria-hidden="true"><i></i><i></i><i></i></span>
           <CoffeeBag bean={b} size={96} />
           <span class="bag-cap">{b.roaster}</span>
         </button>
@@ -118,14 +119,14 @@ const roastText = { light: 'Light roast', medium: 'Medium roast', dark: 'Dark ro
 
   <Ridge />
 
-  <section class="wrap kitchen" aria-labelledby="kitchen-h">
+  <section class="wrap kitchen" data-lightbox aria-labelledby="kitchen-h">
     <h2 id="kitchen-h">The kitchen</h2>
     {dishes.length === 0 && <p class="empty">Nothing from my kitchen yet. The first dish goes up once I've made it twice.</p>}
     {dishes.map((r) => (
       <article class="dish" id={`dish-${r.slug}`}>
         <div class="dish-photo">
           {r.photo
-            ? <img src={`${r.photo}-800.webp`} alt={r.name} loading="lazy" />
+            ? <img class="develop" src={`${r.photo}-800.webp`} alt={r.name} loading="lazy" />
             : <span class="no-photo" aria-hidden="true">{r.name.charAt(0)}</span>}
         </div>
         <div class="dish-body">
@@ -161,7 +162,11 @@ const roastText = { light: 'Light roast', medium: 'Medium roast', dark: 'Dark ro
     bagBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.bean === slug)));
     cards.forEach((c) => (c.hidden = c.dataset.tasting !== slug));
   }
-  bagBtns.forEach((b) => b.addEventListener('click', () => openBean(b.dataset.bean!)));
+  bagBtns.forEach((b) => b.addEventListener('click', () => {
+    openBean(b.dataset.bean!);
+    // a little hop when you pick a bag up
+    b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop');
+  }));
 
   // countries on the map filter the bags to that origin
   document.querySelectorAll<SVGAElement>('.c-link').forEach((a) =>
@@ -179,6 +184,29 @@ const roastText = { light: 'Light roast', medium: 'Medium roast', dark: 'Dark ro
   );
   const hash = location.hash.replace('#bean-', '');
   if (hash && bagBtns.some((b) => b.dataset.bean === hash)) openBean(hash);
+
+  // café board: each order flips into place like a station board, once, when the board comes into view
+  const flapChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const boards = [...document.querySelectorAll<HTMLElement>('.board')];
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      e.target.querySelectorAll<HTMLElement>('.order').forEach((el, row) => {
+        const final = el.textContent ?? '';
+        el.setAttribute('aria-label', final);
+        let frame = 0;
+        const total = 14 + row * 4;
+        const tick = () => {
+          frame++;
+          el.textContent = [...final].map((c, k) => (c === ' ' || frame > total * (k + 1) / final.length) ? c : flapChars[Math.floor(Math.random() * 26)].toLowerCase()).join('');
+          if (frame < total + 2) setTimeout(tick, 45); else el.textContent = final;
+        };
+        tick();
+      });
+    }), { threshold: .4 });
+    boards.forEach((b) => io.observe(b));
+  }
 
   // home base tabs
   const baseBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-base]')];
@@ -219,8 +247,32 @@ const roastText = { light: 'Light roast', medium: 'Medium roast', dark: 'Dark ro
   .bags { display: flex; flex-wrap: wrap; gap: 1.25rem 1.75rem; margin-top: 3rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
   .bag-btn { background: none; border: 0; padding: 0.5rem 0.25rem 0; cursor: pointer; color: var(--muted); font: inherit; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; border-bottom: 2px solid transparent; }
   .bag-btn[aria-pressed='true'] { border-bottom-color: var(--accent); color: var(--ink); }
-  .bag-btn :global(.bag) { transition: transform .2s ease; }
-  .bag-btn:hover :global(.bag) { transform: translateY(-4px); }
+  .bag-btn { position: relative; }
+  .bag-btn :global(.bag) { transform-origin: bottom center; transition: transform .35s cubic-bezier(.16, 1, .3, 1), filter .3s ease; }
+  .bag-btn:hover :global(.bag) { transform: translateY(-6px) rotate(-3deg); }
+  .bag-btn:active :global(.bag) { transform: translateY(-2px) scale(.96); }
+  .bag-btn[aria-pressed='true'] :global(.bag) { filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .55)); }
+  .bag-btn.hop :global(.bag) { animation: hop .6s cubic-bezier(.2, .9, .25, 1); }
+  @keyframes hop { 30% { transform: translateY(-18px) rotate(4deg); } 60% { transform: translateY(0) rotate(-2deg); } 80% { transform: translateY(-4px); } }
+  /* steam rises off the bag you've picked */
+  .steam { position: absolute; top: -18px; left: 50%; width: 40px; height: 34px; translate: -50% 0; pointer-events: none; opacity: 0; transition: opacity .4s ease; }
+  .bag-btn[aria-pressed='true'] .steam { opacity: 1; }
+  .steam i { position: absolute; bottom: 0; width: 6px; height: 22px; border-radius: 6px; background: linear-gradient(transparent, rgba(239, 230, 207, .35)); filter: blur(2.5px); }
+  .steam i:nth-child(1) { left: 6px; } .steam i:nth-child(2) { left: 17px; } .steam i:nth-child(3) { left: 28px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .steam i { animation: steam 2.6s ease-in-out infinite; }
+    .steam i:nth-child(2) { animation-delay: -.9s; } .steam i:nth-child(3) { animation-delay: -1.7s; }
+    @keyframes steam { 0% { transform: translateY(8px) scaleY(.6); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(-14px) translateX(4px) scaleY(1.2); opacity: 0; } }
+    /* the flavor wheel turns into place each time a tasting card opens */
+    .t-wheel :global(svg) { animation: wheel .9s cubic-bezier(.2, .8, .2, 1); }
+    @keyframes wheel { from { transform: rotate(-80deg) scale(.85); opacity: 0; } }
+    .tasting:not([hidden]) .t-head, .tasting:not([hidden]) .t-notes { animation: rise .5s cubic-bezier(.2, .8, .2, 1) backwards; }
+    .tasting:not([hidden]) .t-notes { animation-delay: .12s; }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+    .bean-map .c.logged { animation: bloom 2.8s ease-in-out infinite; }
+    @keyframes bloom { 50% { fill: var(--accent-hi); } }
+  }
+  .dish-photo img { cursor: zoom-in; }
   .bag-cap { font-family: var(--font-ui); font-size: 0.78rem; }
 
   .tasting { display: grid; grid-template-columns: minmax(0, 1.2fr) 220px minmax(0, 1fr); gap: 2rem 3rem; padding-top: 2rem; align-items: start; }

@@ -74,9 +74,16 @@ const anyNotes = trip.stops.some((s) => s.notes?.length || s.media?.length);
         <path class="states" d={map.states} />
         <path class="borders" d={map.borders} />
         {map.labels.map((l) => <text x={l.x} y={l.y} text-anchor="middle" class="water-label" style={`font-size:${l.size}px`}>{l.text}</text>)}
-        {map.legs.map((l) => <path class:list={['leg', l.mode]} d={l.d} />)}
+        <defs>
+          <mask id="leg-mask" maskUnits="userSpaceOnUse">
+            {map.legs.map((l, i) => <path class="leg-reveal" d={l.d} pathLength="1" style={`--i:${i}`} />)}
+          </mask>
+        </defs>
+        <g mask="url(#leg-mask)">
+          {map.legs.map((l) => <path class:list={['leg', l.mode]} d={l.d} />)}
+        </g>
         {map.pins.map((p) => (
-          <a href={`#stop-${p.slug}`} class:list={['pin', p.kind]} data-stop={p.slug} aria-label={`${p.number ? `Stop ${p.number}, ` : ''}${p.name}`}>
+          <a href={`#stop-${p.slug}`} class:list={['pin', p.kind]} style={`--i:${map.pins.indexOf(p)}`} data-stop={p.slug} aria-label={`${p.number ? `Stop ${p.number}, ` : ''}${p.name}`}>
             {p.off ? (
               <Fragment>
                 <g transform={`translate(${p.x} ${p.y}) rotate(${p.angle})`}><path d="M-14,-9 L6,0 L-14,9 L-9,0 Z" class="edge-arrow" /></g>
@@ -148,13 +155,13 @@ const anyNotes = trip.stops.some((s) => s.notes?.length || s.media?.length);
   <Ridge />
 
   {roll.length > 2 && (
-    <section class="wrap roll" aria-labelledby="roll-h">
+    <section class="wrap roll" aria-labelledby="roll-h" data-lightbox>
       <h2 id="roll-h">From the camera roll</h2>
       <ul>
         {roll.map((m, i) => (
           <li style={`--tilt:${tilt(i)}deg`}>
             <figure>
-              <img src={`${m.src}-800.webp`} alt={m.alt} loading="lazy" />
+              <img class="develop" src={`${m.src}-800.webp`} alt={m.alt} loading="lazy" />
               <figcaption>{m.stop}</figcaption>
             </figure>
           </li>
@@ -218,6 +225,17 @@ const anyNotes = trip.stops.some((s) => s.notes?.length || s.media?.length);
     const fromHash = location.hash.replace('#stop-', '');
     show(fromHash || journal.dataset.first || entries[0].dataset.entry!);
   }
+  // the route draws itself stop to stop, then the pins drop in
+  const tm = document.querySelector('.trip-map');
+  if (tm && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    tm.classList.add('pending');
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      tm.classList.replace('pending', 'drawn');
+    }, { threshold: .3 });
+    io.observe(tm);
+  }
   // postcards turn over on click
   document.querySelectorAll<HTMLButtonElement>('.card').forEach((c) =>
     c.addEventListener('click', () => c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true'))),
@@ -225,6 +243,14 @@ const anyNotes = trip.stops.some((s) => s.notes?.length || s.media?.length);
 </script>
 
 <style>
+  .leg-reveal { fill: none; stroke: #fff; stroke-width: 30; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .trip-map.pending .leg-reveal { stroke-dashoffset: 1; }
+  .trip-map.drawn .leg-reveal { animation: leg .9s cubic-bezier(.4, 0, .2, 1) backwards; animation-delay: calc(var(--i) * .75s + .2s); }
+  @keyframes leg { from { stroke-dashoffset: 1; } }
+  .trip-map.pending .pin { opacity: 0; }
+  .trip-map.drawn .pin { transform-box: fill-box; transform-origin: center; animation: drop .5s cubic-bezier(.16, 1, .3, 1) backwards; animation-delay: calc(var(--i) * .6s + .2s); }
+  @keyframes drop { from { opacity: 0; transform: translateY(-14px) scale(.6); } }
+  .roll img { cursor: zoom-in; }
   .top { margin-top: -3.25rem; position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 1.5rem 2.5rem; align-items: flex-end; }
 
   /* rail ticket */

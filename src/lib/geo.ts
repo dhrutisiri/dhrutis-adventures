@@ -19,6 +19,7 @@ import borders from '../geo/borders.json';
 import type { Trip, Stop } from '../data/trips';
 
 const r = (n: number) => Math.round(n * 10) / 10;
+const EARTH_MILES = 3958.8;
 
 // trims path coordinates to one decimal to keep the svg small
 function trim(d: string | null): string {
@@ -35,9 +36,14 @@ export function worldMap(trips: Trip[], width = 1000) {
   const land = feature(land50 as any, (land50 as any).objects.land);
   const countryMesh = mesh(countries50 as any, (countries50 as any).objects.countries, (a: any, b: any) => a !== b);
   const bigLakes = { type: 'FeatureCollection', features: (lakes as any).features.filter((f: any) => f.properties.scalerank <= 1) };
+  // home base: Lafayette, Indiana. Arcs follow the great circle out to each trip.
+  const homeAt: [number, number] = [-86.91, 40.42];
+  const [hx, hy] = proj(homeAt)!;
   const markers = trips.map((t) => {
     const [x, y] = proj(t.marker)!;
-    return { slug: t.slug, name: t.name, status: t.status, x: r(x), y: r(y) };
+    const arc = trim(path({ type: 'LineString', coordinates: [homeAt, t.marker] } as any));
+    const miles = Math.round(geoDistance(homeAt, t.marker) * EARTH_MILES);
+    return { slug: t.slug, name: t.name, status: t.status, x: r(x), y: r(y), arc, miles };
   });
   return {
     width,
@@ -48,12 +54,12 @@ export function worldMap(trips: Trip[], width = 1000) {
     borders: trim(path(countryMesh as any)),
     lakes: trim(path(bigLakes as any)),
     markers,
+    home: { x: r(hx), y: r(hy) },
   };
 }
 
 // ---------- trip route maps ----------
 
-const EARTH_MILES = 3958.8;
 
 export function routeStops(trip: Trip) {
   return trip.stops.filter((s) => !s.kind || s.kind === 'place');

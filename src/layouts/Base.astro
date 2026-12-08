@@ -11,6 +11,7 @@ import '../styles/global.css';
 import { site } from '../data/site';
 import Crest from '../components/Crest.astro';
 import CastleFooter from '../components/CastleFooter.astro';
+import Lightbox from '../components/Lightbox.astro';
 
 interface Props {
   title?: string;
@@ -56,5 +57,6 @@ const year = new Date().getFullYear();
       <slot />
     </main>
     <CastleFooter links={links} name={site.name} year={year} />
+    <Lightbox />
   </body>
 </html>

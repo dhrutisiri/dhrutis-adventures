@@ -9,6 +9,7 @@ interface Props {
   image: { src: string; alt: string; pos?: string };
   short?: boolean;
 }
+import Motes from './Motes.astro';
 const { title, kicker = "Dhruti's", sub, where, image, short = false } = Astro.props;
 // size the title so it always fits on one line
 const fs = `min(10rem, ${(86 / (title.length * 0.7)).toFixed(2)}vw)`;
@@ -17,6 +18,7 @@ const fs = `min(10rem, ${(86 / (title.length * 0.7)).toFixed(2)}vw)`;
   <img class="photo" src={`${image.src}-1600.webp`} srcset={`${image.src}-800.webp 800w, ${image.src}-1600.webp 1600w`} sizes="100vw" alt={image.alt} style={image.pos ? `object-position:${image.pos}` : undefined} fetchpriority="high" />
   <div class="glow" aria-hidden="true"></div>
   <div class="grade" aria-hidden="true"></div>
+  <Motes class="ph-motes" count={34} />
   <div class="copy">
     <h1>
       <span class="kicker">{kicker}</span>{" "}
@@ -68,6 +70,7 @@ const fs = `min(10rem, ${(86 / (title.length * 0.7)).toFixed(2)}vw)`;
       linear-gradient(to bottom, rgba(18, 26, 21, .4), rgba(18, 26, 21, 0) 35%, rgba(18, 26, 21, .35) 70%, var(--bg)),
       linear-gradient(rgba(35, 58, 43, .2), rgba(35, 58, 43, .2));
   }
+  :global(.ph-motes) { z-index: -1; }
   .copy { width: min(100% - 2 * var(--gutter), var(--max)); padding: 9rem 0 clamp(3rem, 9vh, 6rem); display: grid; justify-items: center; text-align: center; }
   h1 { display: inline-grid; font-weight: 400; text-shadow: 0 1px 18px rgba(14, 20, 16, .5); }
   .kicker { justify-self: start; font-family: var(--font-display); font-size: calc(var(--fs) * .3); line-height: 1; margin-bottom: .1em; }

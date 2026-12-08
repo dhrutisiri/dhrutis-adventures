@@ -16,15 +16,19 @@ const ordered = [...trips].sort((a, b) => ((b.start ?? '0') > (a.start ?? '0') ?
   <section class="world wrap" aria-labelledby="map-h">
     <h2 id="map-h" class="visually-hidden">World map of trips</h2>
     <div class="map-box paper">
-      <svg class="map-svg" viewBox={`0 0 ${map.width} ${map.height}`} role="img" aria-label="World map with a stamp for each trip">
+      <svg class="map-svg world-svg" viewBox={`0 0 ${map.width} ${map.height}`} role="img" aria-label="World map with a stamp for each trip">
         <path class="sphere-fill" d={map.sphere} />
         <path class="graticule" d={map.graticule} />
         <path class="land" d={map.land} />
         <path class="lakes" d={map.lakes} />
         <path class="borders" d={map.borders} />
         <path class="sphere" d={map.sphere} />
+        {map.markers.map((m, i) => <path class:list={['arc', m.status]} d={m.arc} pathLength="1" style={`--i:${i}`} />)}
+        <g class="home" transform={`translate(${map.home.x} ${map.home.y})`}>
+          <circle r="4" /><text x="-9" y="18" text-anchor="end" class="map-label">Lafayette</text>
+        </g>
         {map.markers.map((m) => (
-          <a href={`/atlas/${m.slug}/`} class:list={['stamp', m.status]} aria-label={`${m.name}${m.status === 'upcoming' ? ', upcoming' : ''}`}>
+          <a href={`/atlas/${m.slug}/`} class:list={['stamp', m.status]} style={`--i:${map.markers.indexOf(m)}`} aria-label={`${m.name}${m.status === 'upcoming' ? ', upcoming' : ''}`}>
             <circle cx={m.x} cy={m.y} r="11" class="ring" />
             <circle cx={m.x} cy={m.y} r="3.2" class="dot" />
             <text x={m.x + 15} y={m.y + 4} class="map-label">{m.name}</text>
@@ -38,6 +42,9 @@ const ordered = [...trips].sort((a, b) => ((b.start ?? '0') > (a.start ?? '0') ?
         </g>
       </svg>
     </div>
+    <ul class="tally ui" aria-label="Miles from home">
+      {map.markers.map((m) => <li><a href={`/atlas/${m.slug}/`}><span class="tn">{m.name}</span> <span class="tm" data-to={m.miles}>{m.miles.toLocaleString('en-US')}</span> mi from home</a></li>)}
+    </ul>
     <p class="legend small"><span class="lg logged"></span> Logged <span class="lg upcoming"></span> Coming up</p>
   </section>
 
@@ -53,6 +60,7 @@ const ordered = [...trips].sort((a, b) => ((b.start ?? '0') > (a.start ?? '0') ?
               {t.hero && <img src={`${t.hero.src}-800.webp`} alt="" loading="lazy" />}
               <span class="name">{t.name}</span>
               <span class="sub">{t.subtitle}</span>
+              <span class="miles small">{(map.markers.find((m) => m.slug === t.slug)?.miles ?? 0).toLocaleString('en-US')} miles from Lafayette</span>
               <span class="when small">
                 {t.status === 'upcoming' ? `Coming up ${fmt(t.start)}` : (fmt(t.start) ?? 'Dates to add')}, {routeStops(t).length} stops
               </span>
@@ -70,6 +78,41 @@ const ordered = [...trips].sort((a, b) => ((b.start ?? '0') > (a.start ?? '0') ?
     )}
   </div>
 </Base>
+
+<script>
+  // when the world map comes into view: arcs fly out from home, then each stamp lands
+  const world = document.querySelector('.world-svg');
+  if (world && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    world.classList.add('pending');
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      world.classList.replace('pending', 'flown');
+      // the mileage counts up alongside
+      document.querySelectorAll<HTMLElement>('.tally .tm').forEach((el) => {
+        const end = Number(el.dataset.to); const t0 = performance.now();
+        const step = (t: number) => {
+          const k = Math.min(1, (t - t0) / 1600);
+          el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))).toLocaleString('en-US');
+          if (k < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      });
+    }, { threshold: .4 });
+    io.observe(world);
+  }
+  // trip cards lean toward the pointer
+  if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+    document.querySelectorAll<HTMLElement>('.tile').forEach((t) => {
+      t.addEventListener('pointermove', (e) => {
+        const r = t.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        t.style.transform = `perspective(900px) rotateY(${x * 6}deg) rotateX(${-y * 6}deg) translateY(-4px)`;
+      });
+      t.addEventListener('pointerleave', () => (t.style.transform = ''));
+    });
+  }
+</script>
 
 <style>
   .index ol { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1.4rem; }
@@ -89,6 +132,27 @@ const ordered = [...trips].sort((a, b) => ((b.start ?? '0') > (a.start ?? '0') ?
 
   .world { margin-top: 1rem; }
   .map-box { padding: clamp(0.5rem, 2vw, 1.5rem); }
+  .arc { fill: none; stroke: var(--route); stroke-width: 1.4; stroke-dasharray: 1; stroke-dashoffset: 0; opacity: .7; }
+  .arc.upcoming { stroke: var(--paper-ink); opacity: .55; }
+  .home circle { fill: var(--paper-ink); }
+  .home text { font-size: 13px; font-style: italic; }
+  .world-svg.pending .arc { stroke-dashoffset: 1; }
+  .world-svg.flown .arc { animation: fly 1.6s cubic-bezier(.3, .1, .2, 1) backwards; animation-delay: calc(var(--i) * .35s); }
+  @keyframes fly { from { stroke-dashoffset: 1; } }
+  .world-svg.pending .stamp { opacity: 0; }
+  .world-svg.flown .stamp { transform-box: fill-box; transform-origin: center; animation: land .55s cubic-bezier(.2, .9, .3, 1.4) backwards; animation-delay: calc(var(--i) * .35s + 1.4s); }
+  @keyframes land { from { opacity: 0; transform: scale(2.2) rotate(-18deg); } }
+  @media (prefers-reduced-motion: no-preference) {
+    .stamp.upcoming .ring { animation: beckon 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes beckon { 50% { transform: scale(1.25); opacity: .5; } }
+  }
+  .tally { list-style: none; padding: 0; margin: 1.25rem 0 0; display: flex; flex-wrap: wrap; gap: .6rem 1rem; }
+  .tally a { display: inline-flex; gap: .35rem; align-items: baseline; text-decoration: none; padding: .45rem .9rem; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); transition: border-color .2s ease, color .2s ease; }
+  .tally a:hover { border-color: var(--accent); color: var(--ink); }
+  .tally .tn { font-family: var(--font-display); color: var(--accent-hi); font-size: 1.05rem; }
+  .tally .tm { font-variant-numeric: tabular-nums lining-nums; color: var(--ink); }
+  .tile { transition: transform .25s ease-out, box-shadow .25s ease; will-change: transform; }
+  .tile.photo .miles { color: #e6dac1; }
   .stamp .ring { fill: rgba(126, 8, 8, 0.08); stroke: var(--accent); stroke-width: 1.5; }
   .stamp .dot { fill: var(--accent); }
   .stamp.upcoming .ring { fill: none; stroke-dasharray: 3 2.5; stroke: var(--ink); }

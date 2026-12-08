@@ -72,12 +72,18 @@ const castle = [
     </defs>
     <path d={far} fill="#1f2b25" />
     <path d={castle} fill="#2a3a31" />
-    <rect x="1176" y="64" width="3" height="6" fill="var(--accent)" opacity=".85" />
-    <rect x="1186" y="80" width="3" height="6" fill="var(--accent)" opacity=".5" />
+    <rect class="lit a" x="1176" y="64" width="3" height="6" fill="var(--accent)" opacity=".85" />
+    <rect class="lit b" x="1186" y="80" width="3" height="6" fill="var(--accent)" opacity=".5" />
+    <rect class="lit c" x="1229" y="92" width="2.5" height="5" fill="var(--accent)" opacity=".6" />
+    <path class="banner" d="M1181 26 l14 4 l-14 4 z" fill="var(--accent-deep)" />
     <path d={mid} fill="#1a241f" />
     <path d={treesBack} fill="#17201b" />
     <path d={treesFront} fill="#111713" />
     <rect y="244" width="1600" height="16" fill="#111713" />
+    <g class="drift" fill="#cfd8c8">
+      <ellipse cx="300" cy="214" rx="260" ry="10" opacity=".05" />
+      <ellipse cx="1000" cy="226" rx="340" ry="12" opacity=".045" />
+    </g>
     <rect width="1600" height="260" fill="url(#ft-mist)" />
   </svg>
   <div class="bar">
@@ -95,5 +101,16 @@ const castle = [
   .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; padding: 0.5rem var(--gutter) 2.5rem; }
   .sig { display: inline-flex; align-items: center; gap: .6rem; font-family: var(--font-display); font-size: 1.25rem; color: var(--ink); text-decoration: none; margin-right: auto; }
   .sig :global(.crest) { color: var(--accent); }
+  /* candlelight in the windows, a flag on the turret, mist moving through the trees */
+  @media (prefers-reduced-motion: no-preference) {
+    .lit { animation: flicker 3.4s steps(1) infinite; }
+    .lit.b { animation-duration: 5.2s; animation-delay: -1.3s; }
+    .lit.c { animation-duration: 4.1s; animation-delay: -2.6s; }
+    .banner { transform-box: fill-box; transform-origin: left center; animation: flutter 2.6s ease-in-out infinite; }
+    .drift { animation: drift 28s ease-in-out infinite alternate; }
+  }
+  @keyframes flicker { 0%, 100% { opacity: .85; } 12% { opacity: .55; } 15% { opacity: .9; } 58% { opacity: .7; } 61% { opacity: 1; } }
+  @keyframes flutter { 50% { transform: scaleX(.75) skewY(4deg); } }
+  @keyframes drift { to { transform: translateX(120px); } }
   ul { display: flex; gap: 1.25rem; list-style: none; margin: 0; padding: 0; }
 </style>

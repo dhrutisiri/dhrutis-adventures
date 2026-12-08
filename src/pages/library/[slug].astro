@@ -93,9 +93,17 @@ const shelfText = { reading: 'Reading now', read: 'Read', tbr: 'Want to read', d
     </div>
   </article>
   <Ridge />
+  <div class="read-ribbon" aria-hidden="true"></div>
 </Base>
 
 <style>
+  /* a gold ribbon across the top fills as you read down the review */
+  .read-ribbon { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 50; background: linear-gradient(90deg, var(--accent-deep), var(--accent-hi)); transform-origin: left; transform: scaleX(0); }
+  @supports (animation-timeline: scroll()) {
+    .read-ribbon { animation: ribbon linear both; animation-timeline: scroll(root); }
+    @keyframes ribbon { to { transform: scaleX(1); } }
+  }
+  @supports not (animation-timeline: scroll()) { .read-ribbon { display: none; } }
   .sky { position: absolute; inset: 0 0 auto 0; height: 460px; overflow: hidden; z-index: 0; }
   .sky img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; filter: saturate(.7) brightness(.7); }
   .sky::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(22,29,25,.4), rgba(43,64,51,.3) 40%, var(--bg)); }
