@@ -11,7 +11,7 @@ const lanes = [
   { id: 'school', name: 'School', rows: 1 },
 ] as const;
 const years = [2025, 2026, 2027, 2028].map((y) => ({ y, at: pct((y - 2024) * 12 - 7) }));
-const short: Record<string, string> = { purdue: 'Purdue University', ragaai: 'RagaAI', datamine: 'Data Mine × Knudsen', isb: 'ISB', bellementis: 'Bellementis', scrollmark: 'Scrollmark', oe: 'OE Tysons' };
+const short: Record<string, string> = { purdue: 'Purdue University', ragaai: 'RagaAI', datamine: 'Data Mine|× Knudsen', isb: 'ISB', bellementis: 'Bellementis', scrollmark: 'Scrollmark', oe: 'OE Tysons' };
 ---
 <section class="work sec" id="work" aria-labelledby="work-h" data-work>
   <div class="wrap">
@@ -33,7 +33,7 @@ const short: Record<string, string> = { purdue: 'Purdue University', ragaai: 'Ra
               return (
                 <button class:list={['bar', { thin: b - a <= 4, one: b - a === 1 }]} type="button" data-bar={r.id} data-lane={r.lane} data-a={a} data-b={b}
                   style={`left:${pct(a)};width:${pct(b - a)};--row:${r.row}`} aria-label={`${r.title}, ${r.org}, ${r.when}`}>
-                  <span>{short[r.id] ?? r.org}</span>{r.badge && <i aria-hidden="true">★</i>}
+                  <span>{(short[r.id] ?? r.org).split('|')[0]}{(short[r.id] ?? '').includes('|') && <em> {short[r.id].split('|')[1]}</em>}</span>{r.badge && <i aria-hidden="true">★</i>}
                 </button>
               );
             })}
@@ -92,29 +92,34 @@ const short: Record<string, string> = { purdue: 'Purdue University', ragaai: 'Ra
   .lane + .lane { border-top: 1px dashed rgb(239 232 220 / .08); }
   .lane-n { color: var(--fog); padding-top: .55rem; }
   .track { position: relative; height: calc(var(--rows) * 2.6rem); }
-  /* bars: a tinted fill and a bright leading edge, so they read at a glance without heavy boxes */
-  .bar { position: absolute; top: calc(var(--row) * 2.6rem + .3rem); height: 2rem; display: flex; align-items: center; gap: .4rem; padding: 0 .65rem 0 .75rem; min-width: 10px;
-    border: 0; border-radius: 2px; background: linear-gradient(90deg, rgb(255 90 31 / .26), rgb(255 90 31 / .12)); box-shadow: inset 3px 0 0 var(--safelight), inset 0 0 0 1px rgb(255 90 31 / .32);
-    color: var(--paper); font: 550 .8rem/1 var(--sans); letter-spacing: -.005em; white-space: nowrap; overflow: hidden; cursor: pointer;
-    transform-origin: 0 50%; transition: background 260ms ease, color 260ms ease, box-shadow 260ms ease, filter 260ms ease; }
-  .bar span { overflow: hidden; text-overflow: ellipsis; }
-  .bar.one { justify-content: center; padding: 0; min-width: 1.6rem; }
-  .bar.one span { display: none; }
-  .bar i { font-style: normal; color: var(--safelight); font-size: .75rem; }
-  .bar:hover { background: linear-gradient(90deg, rgb(255 90 31 / .4), rgb(255 90 31 / .22)); }
-  .bar:focus-visible { outline: 2px solid var(--safelight); outline-offset: 2px; }
-  .bar.on { background: var(--safelight); color: var(--ink); box-shadow: 0 0 0 1px var(--safelight), 0 6px 26px -6px rgb(255 90 31 / .7); }
-  .bar.on i { color: var(--ink); }
-  /* internships lead; projects are outlined so they sit one step back */
-  .lane-work .bar { height: 2.2rem; top: calc(var(--row) * 2.6rem + .2rem); font-size: .84rem; }
-  .bar[data-lane="projects"] { background: transparent; box-shadow: inset 0 0 0 1px rgb(255 90 31 / .45); color: rgb(239 232 220 / .85); }
-  .bar[data-lane="projects"]:hover { background: rgb(255 90 31 / .12); }
-  .bar[data-lane="projects"].on { background: rgb(255 90 31 / .85); color: var(--ink); box-shadow: 0 0 0 1px var(--safelight); }
+  /* roles as fine lines: a hairline span with a dot at each end and the name set above it */
+  .bar { position: absolute; top: calc(var(--row) * 2.6rem); height: 2.6rem; padding: 0; border: 0; background: none; color: rgb(239 232 220 / .72); cursor: pointer; overflow: visible; transform-origin: 0 50%;
+    font: 400 1.12rem/1 var(--serif); text-align: left; transition: color 300ms ease; --c: rgb(239 232 220 / .38); --w: 2px; }
+  .bar::before { content: ''; position: absolute; left: 0; right: 0; bottom: .7rem; height: var(--w); translate: 0 50%; background: var(--c); border-radius: 2px; transition: background 300ms ease, box-shadow 300ms ease, height 300ms var(--ease-out); }
+  .bar::after { content: ''; position: absolute; right: -4px; bottom: .7rem; width: 8px; height: 8px; translate: 0 50%; border-radius: 50%; background: var(--ink); box-shadow: inset 0 0 0 1.5px var(--c); transition: background 300ms ease, box-shadow 300ms ease; }
+  .bar span { position: absolute; left: -.3rem; bottom: 1.15rem; padding: .1rem .35rem 0 .3rem; white-space: nowrap; background: var(--ink); }
+  .bar span em { font-style: normal; }
+  .bar span::before { content: ''; position: absolute; left: 0; top: calc(100% + .45rem - 4px); width: 8px; height: 8px; translate: calc(.3rem - 4px) 0; border-radius: 50%; background: var(--c); transition: background 300ms ease; }
+  .bar i { position: absolute; left: 0; bottom: 1.25rem; font-style: normal; font-size: .72rem; color: var(--safelight); translate: -.15rem 0; }
+  /* a single month: a star on the line instead of a dash */
+  .bar.one::before, .bar.one::after, .bar.one span::before { display: none; }
+  .bar.one i { bottom: .7rem; left: 50%; translate: -50% 50%; font-size: 1rem; line-height: 1; }
+  .bar.one span { left: calc(50% + .9rem); bottom: .38rem; }
+  .bar[data-lane="projects"] { --w: 1.5px; }
+  .bar[data-lane="projects"]::before { background: repeating-linear-gradient(90deg, var(--c) 0 6px, transparent 6px 10px); }
+  .bar:hover { color: var(--paper); --c: rgb(239 232 220 / .75); }
+  .bar:focus-visible { outline: 2px solid var(--safelight); outline-offset: 3px; border-radius: 2px; }
+  .bar.on { color: var(--safelight); --c: var(--safelight); --w: 3px; }
+  .bar.on::before { box-shadow: 0 0 14px rgb(255 90 31 / .65); }
+  .bar.on::after { background: var(--safelight); }
+  .bar[data-lane="projects"].on::before { background: var(--safelight); }
   .lane-work .lane-n { color: var(--paper); }
-  /* school is a slim rail, not a slab: it's always on, so it stays quiet */
-  .bar[data-bar="purdue"] { height: .45rem; top: 1.15rem; padding: 0; background: rgb(239 232 220 / .5); box-shadow: none; overflow: visible; }
-  .bar[data-bar="purdue"] span { position: absolute; left: 0; bottom: .8rem; font-size: .74rem; color: var(--paper); overflow: visible; }
-  .bar[data-bar="purdue"].on { background: linear-gradient(90deg, rgb(239 232 220 / .85), rgb(239 232 220 / .5)); box-shadow: none; }
+  .lane-work .bar { font-size: 1.3rem; }
+  /* school: the same line, quieter, no glow */
+  .bar[data-bar="purdue"] { font-size: 1rem; }
+  .bar[data-bar="purdue"].on { color: var(--paper); --c: rgb(239 232 220 / .55); --w: 2px; }
+  .bar[data-bar="purdue"].on::before { box-shadow: none; }
+  .bar[data-bar="purdue"].on::after { background: var(--ink); }
   .tl-area { z-index: 1; position: absolute; top: 0; bottom: 0; left: var(--lab); right: 0; pointer-events: none; }
   .future { position: absolute; top: 2rem; bottom: 0; right: 0; background: repeating-linear-gradient(-45deg, rgb(239 232 220 / .03) 0 6px, transparent 6px 12px); border-left: 1px dashed rgb(239 232 220 / .3); }
   .future span { position: absolute; right: .4rem; bottom: .3rem; color: var(--fog); font-size: .62rem; }
@@ -155,8 +160,9 @@ const short: Record<string, string> = { purdue: 'Purdue University', ragaai: 'Ra
     .work { --lab: 0rem; }
     .lane { grid-template-columns: 1fr; }
     .lane-n { padding: 0 0 .35rem; font-size: .62rem; }
-    .bar { padding: 0 .35rem 0 .5rem; font-size: .68rem; }
-    .bar.thin span { display: none; }
+    .bar, .lane-work .bar { font-size: .92rem; }
+    .bar[data-bar="purdue"] { font-size: .85rem; }
+    .bar span em { display: none; }
     .future span { display: none; }
     .tl-years span::after { max-height: 20rem; }
     .kit { grid-template-columns: 1fr; }
