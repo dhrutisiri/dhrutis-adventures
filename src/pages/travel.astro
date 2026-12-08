@@ -219,7 +219,7 @@ const rolls = logged.map((t) => {
   .thero { padding: 8rem 0 3rem; }
   .thero-top { display: flex; justify-content: space-between; align-items: end; gap: 2rem; flex-wrap: wrap; }
   .title { font-size: clamp(6rem, 20vw, 20rem); letter-spacing: -0.045em; line-height: .8; }
-  .title :global(em) { color: var(--safelight); }
+  .title :global(em) { color: var(--em); }
   .world { margin: 3rem 0 0; }
   .world svg { width: 100%; height: auto; overflow: hidden; }
   .world .sphere { fill: var(--ink-2); }
@@ -351,7 +351,7 @@ const rolls = logged.map((t) => {
   /* ---------- horizontal film strip ---------- */
   .hs { padding-block: clamp(4rem, 8vw, 6rem) 2rem; overflow: clip; }
   .hs-head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; }
-  .hs-head :global(em) { color: var(--safelight); }
+  .hs-head :global(em) { color: var(--em); }
   .hs-view { overflow: clip; }
   .hs-track { display: flex; gap: clamp(.8rem, 1.6vw, 1.4rem); padding-inline: var(--pad); width: max-content; will-change: transform; background: #0b0a09; padding-block: 2.2rem; position: relative;
     background-image: radial-gradient(circle, var(--ink-3) 0 3.4px, transparent 4px), radial-gradient(circle, var(--ink-3) 0 3.4px, transparent 4px);
@@ -363,7 +363,7 @@ const rolls = logged.map((t) => {
   .hl b { color: var(--safelight); font-weight: 500; }
   .hf.end { width: min(46vw, 520px); display: grid; place-items: center; border: 1px dashed var(--line); border-radius: var(--r); }
   .hf.end .display { font-size: clamp(2.6rem, 5vw, 4.6rem); text-align: center; color: var(--fog); }
-  .hf.end :global(em) { color: var(--safelight); }
+  .hf.end :global(em) { color: var(--em); }
   .hs-bar { margin-top: 1.4rem; }
   .hs-bar span { display: block; height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; }
   .hs-bar i { display: block; height: 100%; background: var(--safelight); transform: scaleX(0); transform-origin: left; }
@@ -375,7 +375,7 @@ const rolls = logged.map((t) => {
   /* ---------- coming up ---------- */
   .soon-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
   .soon-t { font-size: clamp(4.4rem, 12vw, 11rem); letter-spacing: -0.04em; margin: 1rem 0 1.6rem; }
-  .soon-t :global(em) { color: var(--safelight); }
+  .soon-t :global(em) { color: var(--em); }
   .plan { margin-top: 2rem; border-top: 1px solid var(--line-paper); }
   .plan li { display: grid; grid-template-columns: 2.4rem 1fr auto; gap: 1rem; align-items: baseline; padding: 1rem 0; border-bottom: 1px solid var(--line-paper); }
   .blank { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; background: #171411; padding: 1.4rem; border-radius: var(--r); rotate: 2deg; }

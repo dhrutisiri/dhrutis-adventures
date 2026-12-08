@@ -255,7 +255,7 @@ const marquee = ['Throne of Glass', 'Kenai Fjords', 'Dog sledding on a glacier',
   }
   .name .ch { display: inline-block; will-change: transform, opacity; }
   .name .chi { display: inline-block; animation: chIn 1400ms var(--ease-out) both; animation-delay: calc(1100ms + var(--i) * 70ms); }
-  .name .ch:nth-child(2n) { font-style: italic; color: var(--safelight); }
+  .name .ch:nth-child(2n) { font-style: italic; color: var(--em); }
   @keyframes chIn { from { opacity: 0; transform: translateY(40%) rotate(4deg); filter: blur(10px); } }
   .vf { position: absolute; inset: clamp(4.5rem, 9vh, 6rem) var(--pad) clamp(1.25rem, 4vh, 2.5rem); z-index: 3; pointer-events: none; }
   .vf i { position: absolute; width: 28px; height: 28px; border: 0 solid rgb(var(--paper-c) / .7); animation: vfIn 900ms var(--ease-out) 1600ms both; }
@@ -293,7 +293,7 @@ const marquee = ['Throne of Glass', 'Kenai Fjords', 'Dog sledding on a glacier',
   .statement { font-family: var(--serif); font-size: clamp(2rem, 4.1vw, 3.9rem); line-height: 1.08; letter-spacing: -0.012em; text-wrap: pretty; }
   .statement :global(.w) { color: rgb(var(--paper-c) / .2); transition: color 400ms ease; }
   .statement :global(.w.lit) { color: var(--paper); }
-  .statement :global(.w.hot) { color: var(--safelight); font-style: italic; }
+  .statement :global(.w.hot) { color: var(--em); font-style: italic; }
   .card-id { position: sticky; top: 6rem; display: grid; gap: 1.4rem; }
   .portrait { aspect-ratio: 4 / 5; }
   .facts { margin: 0; display: grid; }
@@ -315,7 +315,7 @@ const marquee = ['Throne of Glass', 'Kenai Fjords', 'Dog sledding on a glacier',
   .room::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--safelight); transform: scaleX(0); transform-origin: left; transition: transform 700ms var(--ease-out); }
   @media (hover: hover) and (pointer: fine) {
     .room:hover .rn { translate: 1.5rem 0; }
-    .room:hover .rn em { color: var(--safelight); }
+    .room:hover .rn em { color: var(--em); }
     .room:hover .go { background: var(--safelight); color: var(--ink); border-color: var(--safelight); rotate: -45deg; }
     .room:hover::after { transform: scaleX(1); }
   }
@@ -389,7 +389,7 @@ const marquee = ['Throne of Glass', 'Kenai Fjords', 'Dog sledding on a glacier',
   /* ---------- close ---------- */
   .close-in { display: grid; gap: 3rem; justify-items: start; }
   .close h2 { font-size: clamp(3.2rem, 9.5vw, 9.5rem); max-width: 14ch; }
-  .close h2 :global(em) { color: var(--safelight); }
+  .close h2 :global(em) { color: var(--em); }
   .close-btns { display: flex; flex-wrap: wrap; gap: .8rem; }
 </style>
 
