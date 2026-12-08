@@ -18,8 +18,8 @@ const fs = `min(10rem, ${(86 / (title.length * 0.7)).toFixed(2)}vw)`;
   <div class="grade" aria-hidden="true"></div>
   <div class="copy">
     <h1>
-      <span class="kicker">{kicker}</span>
-      <span class="word">{title}</span>
+      <span class="kicker">{kicker}</span>{" "}
+      <span class="word">{title}</span>{" "}
       {sub && <span class="sub">{sub}</span>}
     </h1>
     <slot />
