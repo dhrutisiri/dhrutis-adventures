@@ -42,7 +42,7 @@ const rolls = logged.map((t) => {
 ---
 <Base page="travel" title="Travel" description="Dhruti’s trips, one roll of film each: Alaska, Chicago, and what’s next.">
   <!-- hero: the world, with lines out from home -->
-  <section class="thero">
+  <section class="thero" data-silk="112,100" data-silk-amp="22,14" data-silk-w="26,18">
     <div class="wrap">
       <div class="thero-top">
         <h1 class="display title" data-split>The <em>rolls</em></h1>
@@ -216,7 +216,7 @@ const rolls = logged.map((t) => {
 
 <style>
   /* ---------- hero ---------- */
-  .thero { padding: 8rem 0 3rem; }
+  .thero { padding: clamp(9rem, 20vh, 12rem) 0 3rem; }
   .thero-top { display: flex; justify-content: space-between; align-items: end; gap: 2rem; flex-wrap: wrap; }
   .title { font-size: clamp(6rem, 20vw, 20rem); letter-spacing: -0.045em; line-height: .8; }
   .title :global(em) { color: var(--em); }

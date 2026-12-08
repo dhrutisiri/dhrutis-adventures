@@ -13,13 +13,14 @@ const links = [
 ];
 ---
 <!doctype html>
-<html lang="en" class="no-js" data-page={page}>
+<html lang="en" class="no-js" data-page={page} data-palette="sand">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{full}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#12100e" />
+    <meta name="theme-color" content="#dfbda3" />
+    <script is:inline>try{if(sessionStorage.getItem('ink')){sessionStorage.removeItem('ink');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('ink-in','inked')}}catch(e){}</script>
     <meta property="og:title" content={full} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={image} />

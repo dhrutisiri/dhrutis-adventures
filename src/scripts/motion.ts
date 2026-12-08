@@ -2,6 +2,7 @@
 import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { liquidLightbox } from './fluid';
 
 gsap.registerPlugin(ScrollTrigger);
 export { gsap, ScrollTrigger };
@@ -52,11 +53,19 @@ document.querySelectorAll<HTMLElement>('[data-split]').forEach((el) => {
         for (const p of parts) {
           if (!p) continue;
           if (/^\s+$/.test(p)) { frag.append(document.createTextNode(' ')); continue; }
+          // one word, letters inside it rise on a wave
           const ln = document.createElement('span');
           ln.className = 'ln';
           const s = document.createElement('span');
-          s.textContent = p;
-          s.style.setProperty('--i', String(i++));
+          for (const ch of Array.from(p)) {
+            const l = document.createElement('span');
+            l.className = 'lt';
+            l.textContent = ch;
+            l.style.setProperty('--i', String(i));
+            l.style.setProperty('--w', Math.sin(i * 0.55).toFixed(3));
+            i++;
+            s.append(l);
+          }
           ln.append(s);
           frag.append(ln);
         }
@@ -154,11 +163,13 @@ if (lb) {
   let group: HTMLElement[] = [];
   let idx = 0;
   let opener: HTMLElement | null = null;
-  const show = (i: number) => {
+  const melt = liquidLightbox(lb, img);
+  const show = (i: number, flow = false) => {
     idx = (i + group.length) % group.length;
     const t = group[idx];
-    img.src = `${t.dataset.lb}-1600.webp`;
-    img.alt = t.dataset.alt ?? '';
+    const src = `${t.dataset.lb}-1600.webp`;
+    if (flow && melt) melt(src, t.dataset.alt ?? '');
+    else { img.src = src; img.alt = t.dataset.alt ?? ''; }
     cap.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(group.length).padStart(2, '0')}${t.dataset.where ? ' · ' + t.dataset.where : ''}`;
     lb.querySelectorAll<HTMLElement>('.prev, .next').forEach((b) => (b.hidden = group.length < 2));
   };
@@ -186,14 +197,14 @@ if (lb) {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-lb]');
     const a = b?.getAttribute('data-lb');
     if (a === 'close' || e.target === lb) close();
-    else if (a === 'prev') show(idx - 1);
-    else if (a === 'next') show(idx + 1);
+    else if (a === 'prev') show(idx - 1, true);
+    else if (a === 'next') show(idx + 1, true);
   });
   addEventListener('keydown', (e) => {
     if (lb.hidden) return;
     if (e.key === 'Escape') close();
-    if (e.key === 'ArrowLeft') show(idx - 1);
-    if (e.key === 'ArrowRight') show(idx + 1);
+    if (e.key === 'ArrowLeft') show(idx - 1, true);
+    if (e.key === 'ArrowRight') show(idx + 1, true);
     if (e.key === 'Tab') {
       const f = Array.from(lb.querySelectorAll<HTMLElement>('button:not([hidden])'));
       const i = f.indexOf(document.activeElement as HTMLElement);
