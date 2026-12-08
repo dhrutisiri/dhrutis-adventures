@@ -22,33 +22,24 @@
   --max: 1240px;
 }
 
-body[data-theme='home'] {
-  --bg: #1a1f21;
-  --bg-2: #232a2d;
-  --ink: #e8e5dd;
-  --muted: #a3aaa8;
-  --accent: #b9965b;
-  --line: #344045;
+/* one palette for the whole site: a forest at dusk. Pages only add small accents. */
+body {
+  --bg: #161d19;
+  --bg-2: #1d2621;
+  --pine: #2b4033;
+  --moss: #6f7f62;
+  --ink: #ebe5d6;
+  --muted: #a3aa9f;
+  --accent: #c2a062;
+  --accent-deep: #8c6d35;
+  --line: #2f3c35;
+  --paper: #e9dfc8;
+  --paper-ink: #24302a;
+  --paper-muted: #5f5a4a;
 }
 
-body[data-theme='library'] {
-  --bg: #13261b;
-  --bg-2: #1b3526;
-  --ink: #efe6cf;
-  --muted: #aeb89f;
-  --accent: #c9a24a;
-  --accent-deep: #8a6a24;
-  --line: #2f4a37;
-  --shelf: #3a2a1a;
-}
-
+/* atlas maps keep their own antique colors on the paper sheets */
 body[data-theme='atlas'] {
-  --bg: #e6dac1;
-  --bg-2: #ddcfb2;
-  --ink: #213253;
-  --muted: #5b4a39;
-  --accent: #7e0808;
-  --line: #bfa68e;
   --night: #132025;
   --slate: #33464a;
   --umber: #44372b;
@@ -58,16 +49,7 @@ body[data-theme='atlas'] {
   --sage: #6c8569;
   --ochre: #e9ab42;
   --butter: #f7dc89;
-}
-
-body[data-theme='grounds'] {
-  --bg: #21170f;
-  --bg-2: #2c1f15;
-  --ink: #efe3d0;
-  --muted: #b89f82;
-  --accent: #c99c6b;
-  --leaf: #6f7a52;
-  --line: #44321f;
+  --route: #7e0808;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -111,7 +93,7 @@ p { margin: 0 0 1em; max-width: var(--measure); }
   position: relative;
   z-index: 20;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem 2rem;
   flex-wrap: wrap;
@@ -120,29 +102,19 @@ p { margin: 0 0 1em; max-width: var(--measure); }
   font-size: 0.95rem;
 }
 .site-nav .home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
   font-family: var(--font-display);
   font-size: 1.5rem;
   text-decoration: none;
 }
+.site-nav .home-link .crest { color: var(--accent); align-self: center; }
+.site-nav ul a[aria-current='page'] { color: var(--accent); }
 .site-nav ul { display: flex; gap: 1.5rem; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
 .site-nav ul a { text-decoration: none; padding-block: 0.25rem; border-bottom: 1px solid transparent; }
 .site-nav ul a[aria-current='page'] { border-bottom-color: currentColor; }
 .site-nav.over-image { position: absolute; inset: 0 0 auto 0; color: #f1eee6; }
-
-/* footer */
-.site-footer {
-  border-top: 1px solid var(--line);
-  margin-top: 6rem;
-  padding: 2.5rem var(--gutter) 3rem;
-  font-family: var(--font-ui);
-  font-size: var(--step--1);
-  color: var(--muted);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 1rem;
-}
-.site-footer ul { display: flex; gap: 1.25rem; list-style: none; margin: 0; padding: 0; }
 
 .sample-note {
   font-family: var(--font-ui);

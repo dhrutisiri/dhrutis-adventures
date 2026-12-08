@@ -4,7 +4,7 @@ import { site } from '../data/site';
 import { books } from '../data/books';
 import { trips } from '../data/trips';
 import { beans, cafeDrinks } from '../data/grounds';
-import LibraryScene from '../components/LibraryScene.astro';
+import Ridge from '../components/Ridge.astro';
 
 // lately: pulled from the other pages, samples skipped
 const reading = books.find((b) => b.shelf === 'reading');
@@ -100,9 +100,11 @@ const srcset = (base: string) => [1280, 1920, 2576].map((w) => `${base}-${w}.web
     </dl>
   </section>
 
+  <Ridge />
+
   <nav class="doors" aria-label="Sections">
     <a class="door library" href="/library/">
-      <span class="door-bg"><LibraryScene /></span>
+      <img class="door-bg" src="/media/home/river-fog-1600.webp" alt="" />
       <span class="name">The Library</span>
       <span class="desc">Reviews of what I'm reading, mostly fantasy, sorted onto shelves.</span>
       <svg class="motif" viewBox="0 0 240 120" aria-hidden="true">
@@ -116,7 +118,7 @@ const srcset = (base: string) => [1280, 1920, 2576].map((w) => `${base}-${w}.web
       </svg>
     </a>
     <a class="door atlas" href="/atlas/">
-      <img class="door-bg" src="/media/trips/alaska/fjord-rail-1600.webp" alt="" />
+      <img class="door-bg" src="/media/trips/alaska/valley-1600.webp" alt="" />
       <span class="name">The Atlas</span>
       <span class="desc">Every trip as a route map. Click a pin for the photos and notes from that stop.</span>
       <svg class="motif" viewBox="0 0 240 120" aria-hidden="true">
@@ -277,7 +279,7 @@ const srcset = (base: string) => [1280, 1920, 2576].map((w) => `${base}-${w}.web
   .lately a { text-decoration: none; }
   .lately a:hover { text-decoration: underline; }
 
-  .doors { margin-top: 6rem; }
+  .doors { margin-top: 0; display: grid; gap: 2px; }
   .door {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 240px;
@@ -296,22 +298,15 @@ const srcset = (base: string) => [1280, 1920, 2576].map((w) => `${base}-${w}.web
   .door .motif { width: 240px; height: 120px; }
   .door:hover .name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.12em; }
 
-  .door.library { --door-bg: #13261b; --door-ink: #efe6cf; }
-  .door.library .door-bg { opacity: .9; }
-  .door.library .door-bg :global(.scene) { position: absolute; }
-  .door.library rect { fill: #1f3d2a; stroke: #c9a24a; stroke-width: 1; }
-  .door.library line { stroke: #c9a24a; stroke-width: 1; }
-  .door.library .ledge { stroke: #6b4f2e; stroke-width: 3; }
-
-  .door.atlas { --door-bg: #e6dac1; --door-ink: #213253; }
-  .door.atlas .door-bg { opacity: .32; mix-blend-mode: multiply; filter: sepia(.6); }
-  .door.atlas .route { fill: none; stroke: #7e0808; stroke-width: 2; stroke-dasharray: 6 5; }
-  .door.atlas circle { fill: #e6dac1; stroke: #213253; stroke-width: 2; }
-
-  .door.grounds { --door-bg: #21170f; --door-ink: #efe3d0; }
-  .door.grounds .door-bg { opacity: .35; filter: sepia(.3); }
-  .door.grounds ellipse { fill: #5a3824; stroke: #c99c6b; stroke-width: 1; }
-  .door.grounds path { fill: none; stroke: #c99c6b; stroke-width: 1.2; }
+  /* all three doors share one treatment: a graded photo, gold line drawing */
+  .door { --door-bg: var(--bg); --door-ink: var(--ink); }
+  .door .door-bg { opacity: .42; filter: saturate(.6) brightness(.85); transition: opacity .4s ease; }
+  .door::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(22,29,25,.9), rgba(22,29,25,.35) 70%, rgba(43,64,51,.3)); }
+  .door:hover .door-bg { opacity: .55; }
+  .door .motif * { fill: none; stroke: var(--accent); stroke-width: 1.2; }
+  .door.atlas .route { stroke-dasharray: 6 5; stroke-width: 1.6; }
+  .door.atlas circle { fill: var(--bg); }
+  @media (prefers-reduced-motion: reduce) { .door .door-bg { transition: none; } }
 
   @media (max-width: 820px) {
     .door { grid-template-columns: 1fr; padding-block: 2.75rem; }

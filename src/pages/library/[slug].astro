@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Spine from '../../components/Spine.astro';
-import LibraryScene from '../../components/LibraryScene.astro';
+import Ridge from '../../components/Ridge.astro';
 import { styleFor, motifPaths } from '../../data/seriesStyle';
 import { books, ratings, spoilerNote, seriesLabel, type Book } from '../../data/books';
 import { beans } from '../../data/grounds';
@@ -28,15 +28,13 @@ const st = styleFor(book.series?.name);
 const shelfText = { reading: 'Reading now', read: 'Read', tbr: 'Want to read', dnf: 'Did not finish' }[book.shelf];
 ---
 <Base title={book.title} theme="library" navOverImage description={`Dhruti's review of ${book.title} by ${book.author}.`}>
-  <div class="sky"><LibraryScene /></div>
+  <div class="sky" aria-hidden="true"><img src="/media/home/river-fog-1600.webp" alt="" /></div>
   <article class="wrap review" style={`--foil:${st.foil}; --cloth:${st.cloths[0]}`}>
     <aside class="side">
       <Spine book={book} large />
     </aside>
 
-    <div class="body leaf">
-      <svg class="corner tl" viewBox="0 0 60 60" aria-hidden="true"><path d="M4 56V20Q4 4 20 4H56M10 50V22Q10 10 22 10H50M18 18q8 0 8 8M4 30q10 0 10-10" /></svg>
-      <svg class="corner tr" viewBox="0 0 60 60" aria-hidden="true"><path d="M4 56V20Q4 4 20 4H56M10 50V22Q10 10 22 10H50M18 18q8 0 8 8M4 30q10 0 10-10" /></svg>
+    <div class="body">
       <p class="crumb ui"><a href="/library/">The Library</a>{book.series && <span> / {book.series.name}</span>}</p>
       <svg class="motif" viewBox="0 0 24 24" aria-hidden="true"><path d={motifPaths[st.motif]} /></svg>
       <h1>{book.title}</h1>
@@ -94,56 +92,42 @@ const shelfText = { reading: 'Reading now', read: 'Read', tbr: 'Want to read', d
       )}
     </div>
   </article>
+  <Ridge />
 </Base>
 
 <style>
-  .sky { position: absolute; inset: 0 0 auto 0; height: 520px; overflow: hidden; z-index: 0; }
+  .sky { position: absolute; inset: 0 0 auto 0; height: 460px; overflow: hidden; z-index: 0; }
+  .sky img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; filter: saturate(.7) brightness(.7); }
+  .sky::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(22,29,25,.4), rgba(43,64,51,.3) 40%, var(--bg)); }
   .review {
     position: relative; z-index: 1;
     display: grid;
     grid-template-columns: 150px minmax(0, 1fr);
-    gap: 2rem 4rem;
-    padding-top: 13rem;
+    gap: 2rem 4.5rem;
+    padding-top: 12rem;
   }
-  .side { padding-top: 10rem; }
-  /* the review sits on a parchment leaf, gilt corners and all */
-  .leaf {
-    --ink: #2b2216; --muted: #6b5a40; --accent: #7a5a1c; --line: #d2c19a; --bg-2: #e6d7b3;
-    position: relative;
-    color: var(--ink);
-    padding: clamp(2rem, 5vw, 4.5rem);
-    background:
-      radial-gradient(ellipse at 50% 40%, rgba(255,250,235,.55), rgba(0,0,0,0) 70%),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='4' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .33 0 0 0 0 .15 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23p)'/%3E%3C/svg%3E"),
-      #efe3c4;
-    box-shadow: 0 30px 80px -20px rgba(0,0,0,.75), inset 0 0 60px rgba(120,85,30,.25), inset 0 0 0 1px rgba(122,90,28,.25);
-  }
-  .leaf a { color: #5a3f10; }
-  .leaf a:hover { color: #8a2a12; }
-  .corner { position: absolute; width: 60px; height: 60px; top: 14px; }
-  .corner path { fill: none; stroke: #a5843a; stroke-width: 1.2; }
-  .corner.tl { left: 14px; }
-  .corner.tr { right: 14px; transform: scaleX(-1); }
+  .side { padding-top: 6rem; }
+  .body { max-width: 46rem; }
   .motif { width: 34px; height: 34px; margin-bottom: .6rem; }
-  .motif path { fill: none; stroke: #8a6a24; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+  .motif path { fill: none; stroke: var(--accent); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
   .crumb { font-size: var(--step--1); color: var(--muted); margin-bottom: 1.5rem; }
   .crumb a { color: var(--muted); }
-  h1 { font-size: var(--step-5); max-width: 16ch; color: #1f1a10; }
+  h1 { font-size: var(--step-5); max-width: 16ch; }
   .by { font-style: italic; font-size: var(--step-1); color: var(--muted); margin-top: 0.75rem; }
   .meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; font-size: 0.9rem; color: var(--muted); margin: 1.5rem 0; }
-  .verdict { color: #1f1a10; background: #c9a24a; padding: 0.3rem 0.75rem; font-weight: 600; }
+  .verdict { color: #1b1a12; background: #c9a24a; padding: 0.3rem 0.75rem; font-weight: 600; }
   .verdict.obsessed { background: #e3bd57; }
   .verdict.glad { background: #8fa27a; }
   .verdict.struggled { background: #8c7a5a; color: #fff; }
   .verdict.dnf { background: #7e2a1f; color: #f3e7c4; }
-  .verdict.none { background: none; color: var(--ink); border: 1px solid #a5843a; font-weight: 400; }
-  .spoiler-note { border-left: 2px solid #8a2a12; padding-left: 0.9rem; color: var(--ink); font-size: 0.95rem; }
+  .verdict.none { background: none; color: var(--ink); border: 1px solid var(--accent); font-weight: 400; }
+  .spoiler-note { border-left: 2px solid var(--accent); padding-left: 0.9rem; color: var(--ink); font-size: 0.95rem; }
 
   section { margin-top: 2.5rem; display: flow-root; }
   section:first-of-type > p:first-of-type::first-letter {
-    float: left; font-family: var(--font-display); font-size: 4.2em; line-height: .8; padding: .08em .12em 0 0; color: #7a5a1c;
+    float: left; font-family: var(--font-display); font-size: 4.2em; line-height: .8; padding: .08em .12em 0 0; color: var(--accent);
   }
-  h2 { font-size: var(--step-2); margin-bottom: 0.75rem; color: #7a5a1c; }
+  h2 { font-size: var(--step-2); margin-bottom: 0.75rem; color: var(--accent); }
   .line { margin: 3rem 0; padding: 1.5rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: center; }
   .line blockquote { margin: 0 auto; font-family: var(--font-display); font-size: var(--step-3); line-height: 1.25; max-width: 24ch; }
   .line p { margin-inline: auto; }
@@ -151,12 +135,12 @@ const shelfText = { reading: 'Reading now', read: 'Read', tbr: 'Want to read', d
   .pending { color: var(--muted); font-style: italic; margin-top: 2rem; }
 
   .tropes { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 2.5rem 0 0; font-size: 0.9rem; color: var(--muted); }
-  .tropes li::before { content: '◆'; color: #a5843a; font-size: 0.55rem; margin-right: 0.45rem; vertical-align: 0.15em; }
+  .tropes li::before { content: '◆'; color: var(--accent); font-size: 0.55rem; margin-right: 0.45rem; vertical-align: 0.15em; }
 
   .pairings { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem 2rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
   .pairings p { margin: 0; font-size: var(--step-1); }
 
-  .spoilers { margin-top: 3rem; border: 1px solid #a5843a; background: rgba(120,85,30,.08); }
+  .spoilers { margin-top: 3rem; border: 1px solid var(--line); background: var(--bg-2); }
   .spoilers summary { cursor: pointer; padding: 1rem 1.25rem; font-family: var(--font-ui); font-size: 0.95rem; }
   .spoilers[open] summary { border-bottom: 1px solid var(--line); }
   .spoilers div { padding: 1.25rem; }
@@ -167,7 +151,6 @@ const shelfText = { reading: 'Reading now', read: 'Read', tbr: 'Want to read', d
   @media (max-width: 720px) {
     .review { grid-template-columns: 1fr; padding-top: 9rem; }
     .side { display: none; }
-    .sky { height: 380px; }
-    .corner { width: 40px; height: 40px; }
+    .sky { height: 360px; }
   }
 </style>

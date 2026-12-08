@@ -7,6 +7,8 @@ import '@fontsource/libre-franklin/400.css';
 import '@fontsource/libre-franklin/600.css';
 import '../styles/global.css';
 import { site } from '../data/site';
+import Crest from '../components/Crest.astro';
+import CastleFooter from '../components/CastleFooter.astro';
 
 interface Props {
   title?: string;
@@ -41,7 +43,7 @@ const year = new Date().getFullYear();
   </head>
   <body data-theme={theme}>
     <nav class:list={['site-nav', { 'over-image': navOverImage }]} aria-label="Main">
-      <a class="home-link" href="/">{site.name}</a>
+      <a class="home-link" href="/"><Crest size={30} /><span>{site.name}</span></a>
       <ul>
         {pages.map((p) => (
           <li><a href={p.href} aria-current={path.startsWith(p.href) ? 'page' : undefined}>{p.label}</a></li>
@@ -51,13 +53,6 @@ const year = new Date().getFullYear();
     <main>
       <slot />
     </main>
-    <footer class="site-footer">
-      <span>© {year} {site.fullName}</span>
-      {links.length > 0 && (
-        <ul>
-          {links.map((l) => <li><a href={l.url} rel="me noopener" target="_blank">{l.label}</a></li>)}
-        </ul>
-      )}
-    </footer>
+    <CastleFooter links={links} name={site.name} year={year} />
   </body>
 </html>

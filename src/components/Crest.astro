@@ -1,0 +1,24 @@
+---
+// the stag: the site's mark, drawn as one gold line so it sits with the type
+interface Props { size?: number; class?: string; }
+const { size = 40, class: cls } = Astro.props;
+---
+<svg class:list={['crest', cls]} width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+  <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- face -->
+    <path d="M32 60c-3.2-3.2-5-9-5-15.5 0-5.6 2.1-9.6 5-9.6s5 4 5 9.6C37 51 35.2 56.8 32 60z" />
+    <path d="M30.2 56.6c1.1.9 2.5.9 3.6 0" />
+    <!-- ears -->
+    <path d="M27.6 38.6c-3.6-.3-7.4-2-9.6-4.8 3.6-.6 7.1.2 9.9 2.2" />
+    <path d="M36.4 38.6c3.6-.3 7.4-2 9.6-4.8-3.6-.6-7.1.2-9.9 2.2" />
+    <!-- antlers -->
+    <path d="M29.4 35.6C27 30 23.2 25.6 21.6 19.4 20.4 14.6 20.8 9 18.6 4" />
+    <path d="M23.6 26.2c-3.2-.6-6.4-2.6-8.4-5.6" />
+    <path d="M21.4 17.4c-2.6-1.8-4.4-4.6-5-8" />
+    <path d="M21.2 12.6c1.6-2 2.4-4.6 2.4-7.2" />
+    <path d="M34.6 35.6C37 30 40.8 25.6 42.4 19.4 43.6 14.6 43.2 9 45.4 4" />
+    <path d="M40.4 26.2c3.2-.6 6.4-2.6 8.4-5.6" />
+    <path d="M42.6 17.4c2.6-1.8 4.4-4.6 5-8" />
+    <path d="M42.8 12.6c-1.6-2-2.4-4.6-2.4-7.2" />
+  </g>
+</svg>

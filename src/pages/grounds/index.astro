@@ -2,6 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import CoffeeBag from '../../components/CoffeeBag.astro';
 import FlavorWheel from '../../components/FlavorWheel.astro';
+import PageHero from '../../components/PageHero.astro';
+import Ridge from '../../components/Ridge.astro';
 import { beans, cafeDrinks, recipes, bases, verdicts, producers } from '../../data/grounds';
 import { beanMap } from '../../lib/geo';
 
@@ -13,19 +15,9 @@ const dishes = recipes.filter((r) => !r.sample);
 const roastText = { light: 'Light roast', medium: 'Medium roast', dark: 'Dark roast' };
 ---
 <Base title="Grounds & Plates" theme="grounds" navOverImage description="Coffee by origin, café drinks around home, and what Dhruti has been cooking.">
-  <header class="head">
-    <img class="head-bg" src="/media/trips/chicago/drinks-1600.webp" alt="" aria-hidden="true" />
-    <div class="wrap head-grid">
-      <div>
-        <h1>Grounds &amp; Plates</h1>
-        <p class="intro">Coffee I've brewed, mapped by where the beans grew. Café drinks from around wherever I'm living. And what I've been cooking at home.</p>
-      </div>
-      <div class="cups" aria-hidden="true">
-        <img class="c1" src="/media/trips/alaska/iced-coffee-800.webp" alt="" />
-        <img class="c2" src="/media/trips/chicago/drinks-800.webp" alt="" />
-      </div>
-    </div>
-  </header>
+  <PageHero title="Grounds & Plates" sub="coffee, cafés, and my kitchen" where="Chicago, Illinois" image={{ src: '/media/trips/chicago/drinks', alt: 'Two crested mugs of coffee on a café counter', pos: '50% 55%' }} short>
+    <p class="intro">Coffee I've brewed, mapped by where the beans grew. Café drinks from around wherever I'm living. And what I've been cooking at home.</p>
+  </PageHero>
 
   <section class="wrap origins" aria-labelledby="origins-h">
     <h2 id="origins-h">Beans by origin</h2>
@@ -33,7 +25,7 @@ const roastText = { light: 'Light roast', medium: 'Medium roast', dark: 'Dark ro
       <svg viewBox={`0 0 ${map.width} ${map.height}`} class="bean-map" role="group" aria-label="World map of coffee origins">
         <defs>
           <pattern id="belt" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-            <line x1="0" y1="0" x2="0" y2="6" stroke="#c99c6b" stroke-width="0.8" opacity=".35" />
+            <line x1="0" y1="0" x2="0" y2="6" stroke="#c2a062" stroke-width="0.8" opacity=".35" />
           </pattern>
           <clipPath id="sph"><path d={map.sphere} /></clipPath>
         </defs>
@@ -87,6 +79,8 @@ const roastText = { light: 'Light roast', medium: 'Medium roast', dark: 'Dark ro
     ))}
   </section>
 
+  <Ridge />
+
   <section class="wrap cafes" id="cafes" aria-labelledby="cafes-h">
     <h2 id="cafes-h">Around home</h2>
     <div class="base-tabs ui" role="group" aria-label="Home base">
@@ -121,6 +115,8 @@ const roastText = { light: 'Light roast', medium: 'Medium roast', dark: 'Dark ro
       );
     })}
   </section>
+
+  <Ridge />
 
   <section class="wrap kitchen" aria-labelledby="kitchen-h">
     <h2 id="kitchen-h">The kitchen</h2>
@@ -195,45 +191,30 @@ const roastText = { light: 'Light roast', medium: 'Medium roast', dark: 'Dark ro
 </script>
 
 <style>
-  .head { position: relative; padding: 9rem 0 4rem; overflow: hidden; isolation: isolate; }
-  .head-bg {
-    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1;
-    opacity: .3; filter: sepia(.45) blur(2px);
-    -webkit-mask-image: linear-gradient(#000 50%, transparent); mask-image: linear-gradient(#000 50%, transparent);
-  }
-  .head-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 2rem; align-items: center; }
-  .cups { position: relative; height: 380px; }
-  .cups img { position: absolute; object-fit: cover; border: 8px solid #efe3d0; box-shadow: 0 24px 50px -20px rgba(0,0,0,.85); aspect-ratio: 3 / 4; }
-  .cups .c1 { width: 56%; left: 4%; top: 6%; transform: rotate(-6deg); opacity: .75; }
-  .cups .c2 { width: 58%; right: 2%; top: 0; transform: rotate(4deg); }
-  @media (max-width: 760px) { .head-grid { grid-template-columns: 1fr; } .cups { height: 280px; } }
-
-  .head { padding-top: 9rem; }
-  h1 { font-size: var(--step-6); max-width: 12ch; }
-  .intro { font-size: var(--step-1); color: var(--muted); margin-top: 1.5rem; max-width: 34em; }
+  .intro { font-size: var(--step-0); margin: 1.2rem auto 0; max-width: 34em; }
   h2 { font-size: var(--step-4); margin-bottom: 1.5rem; }
   h3 { font-family: var(--font-display); font-weight: 400; }
 
-  .origins { margin-top: 5rem; }
-  .map-box { border: 1px solid var(--line); padding: clamp(0.5rem, 2vw, 1.5rem); }
+  .origins { margin-top: 2rem; }
+  .map-box { border: 1px solid var(--line); padding: clamp(0.5rem, 2vw, 1.5rem); background: #19211d; }
   .bean-map { width: 100%; height: auto; }
-  .bean-map .sea { fill: #281c13; }
-  .bean-map .rim { fill: none; stroke: #c99c6b; stroke-width: 1; }
-  .bean-map .grat { fill: none; stroke: #4b3725; stroke-width: 0.5; }
-  .bean-map .c { stroke: #21170f; stroke-width: 0.4; }
-  .bean-map .c.other { fill: #3a2a1c; }
-  .bean-map .c.producer { fill: #5c4128; }
-  .bean-map .c.logged { fill: #c99c6b; }
+  .bean-map .sea { fill: #1d2722; }
+  .bean-map .rim { fill: none; stroke: var(--accent); stroke-width: 1; }
+  .bean-map .grat { fill: none; stroke: #2f3c35; stroke-width: 0.5; }
+  .bean-map .c { stroke: #161d19; stroke-width: 0.4; }
+  .bean-map .c.other { fill: #26322b; }
+  .bean-map .c.producer { fill: #3f5443; }
+  .bean-map .c.logged { fill: var(--accent); }
   .c-link { cursor: pointer; }
-  .c-link:hover .c, .c-link.active .c { fill: #e9c48f; }
+  .c-link:hover .c, .c-link.active .c { fill: #dcc08a; }
   .c-link:focus-visible { outline: none; }
-  .c-link:focus-visible .c { stroke: #efe3d0; stroke-width: 2; }
-  .c-label { font-family: var(--font-display); font-size: 17px; fill: #efe3d0; paint-order: stroke; stroke: #21170f; stroke-width: 4px; pointer-events: none; }
+  .c-link:focus-visible .c { stroke: var(--ink); stroke-width: 2; }
+  .c-label { font-family: var(--font-display); font-size: 17px; fill: var(--ink); paint-order: stroke; stroke: #161d19; stroke-width: 4px; pointer-events: none; }
   .key { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin-top: 0.75rem; max-width: none; }
   .key span { display: inline-flex; align-items: center; gap: 0.45rem; }
   .sw { display: inline-block; width: 14px; height: 10px; }
-  .sw.logged { background: #c99c6b; } .sw.producer { background: #5c4128; }
-  .sw.belt { background: repeating-linear-gradient(55deg, transparent 0 3px, rgba(201,156,107,.55) 3px 4px); border: 1px solid #4b3725; }
+  .sw.logged { background: var(--accent); } .sw.producer { background: #3f5443; }
+  .sw.belt { background: repeating-linear-gradient(55deg, transparent 0 3px, rgba(194,160,98,.55) 3px 4px); border: 1px solid var(--line); }
 
   .bags { display: flex; flex-wrap: wrap; gap: 1.25rem 1.75rem; margin-top: 3rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
   .bag-btn { background: none; border: 0; padding: 0.5rem 0.25rem 0; cursor: pointer; color: var(--muted); font: inherit; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; border-bottom: 2px solid transparent; }
@@ -255,7 +236,7 @@ const roastText = { light: 'Light roast', medium: 'Medium roast', dark: 'Dark ro
   .verdict.skip { border-color: #8a4a3a; color: #d0907e; }
   .sample-note { margin-left: 0.6rem; }
 
-  .cafes { margin-top: 6rem; }
+  .cafes { margin-top: 0; }
   /* café list on a chalkboard: slate, chalk dust, a wooden frame */
   .board {
     position: relative;
@@ -264,12 +245,12 @@ const roastText = { light: 'Light roast', medium: 'Medium roast', dark: 'Dark ro
     background:
       radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.07), transparent 60%),
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.5' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23c)'/%3E%3C/svg%3E"),
-      #1f2724;
-    border: 14px solid #5a3a22;
-    box-shadow: inset 0 0 0 2px #3c2615, inset 0 0 50px rgba(0,0,0,.6), 0 24px 40px -24px rgba(0,0,0,.8);
+      #1c2420;
+    border: 14px solid #4a3523;
+    box-shadow: inset 0 0 0 2px #33241a, inset 0 0 50px rgba(0,0,0,.6), 0 24px 40px -24px rgba(0,0,0,.8);
     max-width: 46rem;
   }
-  .board-title { font-family: var(--font-hand); font-size: 1.5rem; color: #f2d7a8; margin: 0 0 1.4rem; }
+  .board-title { font-family: var(--font-hand); font-size: 1.5rem; color: #e6cf9c; margin: 0 0 1.4rem; }
   .board ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.1rem; }
   .board li { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 0 .6rem; }
   .board .cafe { font-family: var(--font-display); font-size: var(--step-1); }
@@ -277,7 +258,7 @@ const roastText = { light: 'Light roast', medium: 'Medium roast', dark: 'Dark ro
   .board .dots { border-bottom: 2px dotted rgba(236,230,218,.35); transform: translateY(-.3em); }
   .board .order { font-family: var(--font-hand); font-size: .95rem; color: #cfc6b4; }
   .board .sub { grid-column: 1 / -1; font-family: var(--font-ui); font-size: .8rem; color: #a9a294; margin-top: .15rem; }
-  .board .verdict { background: none; padding: 0; color: #f2d7a8; }
+  .board .verdict { background: none; padding: 0; color: #e6cf9c; }
   .base-tabs { display: flex; gap: 1.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
   .base-tabs button { font: inherit; color: var(--muted); background: none; border: 0; border-bottom: 1px solid transparent; padding: 0.3rem 0; cursor: pointer; font-size: 1rem; }
   .base-tabs button[aria-pressed='true'] { color: var(--ink); border-bottom-color: var(--accent); }
@@ -293,7 +274,7 @@ const roastText = { light: 'Light roast', medium: 'Medium roast', dark: 'Dark ro
     th, td { border: 0; padding: 0.15rem 0; }
   }
 
-  .kitchen { margin-top: 6rem; }
+  .kitchen { margin-top: 0; }
   .dish { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 2rem 3rem; padding: 2rem 0; border-top: 1px solid var(--line); }
   .dish-photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
   .no-photo { display: grid; place-items: center; aspect-ratio: 4 / 3; background: var(--bg-2); font-family: var(--font-display); font-size: 6rem; color: var(--line); }
