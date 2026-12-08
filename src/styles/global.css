@@ -146,12 +146,14 @@ section { position: relative; }
 .nav.hide { transform: translateY(-110%); }
 .nav .brand { font-family: var(--serif); font-size: 1.6rem; line-height: 1; display: flex; align-items: baseline; gap: .5rem; }
 .nav .brand i { font-size: 1.05rem; }
-.nav ul { display: flex; gap: clamp(.4rem, 1.4vw, 1.2rem); padding: 0 1.1rem; border-radius: 999px; background: rgb(18 16 14 / .55); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); border: 1px solid var(--line); text-shadow: none; }
-.nav ul a { padding: 0 .55rem; }
+.nav::before { content: ''; position: absolute; inset: 0 0 -2.5rem; z-index: -1; pointer-events: none; background: linear-gradient(rgb(12 11 10 / .62), rgb(12 11 10 / .28) 55%, transparent); }
+.nav ul { display: flex; gap: clamp(1.2rem, 2.6vw, 2.4rem); }
 .nav a.nl { position: relative; font-size: .95rem; display: inline-flex; align-items: center; min-height: 44px; }
-.nav a.nl[aria-current='page']::before { content: ''; position: absolute; left: -.05rem; top: 50%; width: .32rem; height: .32rem; border-radius: 50%; background: var(--safelight); translate: 0 -50%; }
-.nav .counter { font-family: var(--mono); font-size: .72rem; letter-spacing: .06em; min-width: 6ch; text-align: right; }
-@media (max-width: 720px) { .nav .counter { display: none; } .nav ul { gap: 1rem; } .nav a.nl { font-size: .9rem; } .nav .brand i { display: none; } }
+.nav a.nl::after { content: ''; position: absolute; left: 0; right: 0; bottom: .55rem; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform 380ms var(--ease-out); }
+.nav a.nl[aria-current='page'] { color: var(--safelight); }
+.nav a.nl[aria-current='page']::after { transform: scaleX(1); background: var(--safelight); }
+@media (hover: hover) and (pointer: fine) { .nav a.nl:hover::after { transform: scaleX(1); transform-origin: left; } }
+@media (max-width: 720px) { .nav ul { gap: 1.1rem; } .nav a.nl { font-size: .9rem; } .nav .brand i { display: none; } }
 
 /* ---------- cursor: a small viewfinder ---------- */
 .cursor { position: fixed; left: 0; top: 0; z-index: 150; pointer-events: none; width: 0; height: 0; display: none; opacity: 0; transition: opacity 200ms ease; }
