@@ -1,6 +1,7 @@
 // Step inside: a pinned scroll that zooms through one photo into the next.
 // Markup: [data-stepin] > [data-si-stage] > .si-scene (data-focal="x,y" in %) + .si-cap per scene.
 import { gsap, ScrollTrigger, reduced } from './motion';
+import { glStage } from './stepgl';
 
 type Opts = { intro?: (tl: gsap.core.Timeline) => void; per?: number };
 
@@ -58,6 +59,15 @@ export function stepInside(root: HTMLElement, opts: Opts = {}) {
     if (i < scenes.length - 1) { const [nx, ny] = focal(next); tl.set(next, { transformOrigin: `${nx}% ${ny}%` }, `z${i}+=1.31`); }
     if (caps[i]) tl.fromTo(caps[i], { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: 'power2.out' }, `z${i}+=0.85`);
     tl.to({}, { duration: 0.55 });
+  }
+
+  // paint the photos on the GPU when we can; the DOM version stays as the fallback
+  const g = glStage(stage, scenes);
+  if (g) {
+    root.classList.add('si-gl-on');
+    let near = false;
+    new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) g.draw(); }, { rootMargin: '200px 0px' }).observe(stage);
+    gsap.ticker.add(() => { if (near) g.draw(); });
   }
 
   const per = opts.per ?? 0.85;

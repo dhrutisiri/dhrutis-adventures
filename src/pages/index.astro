@@ -418,6 +418,8 @@ const marquee = ['Throne of Glass', 'Kenai Fjords', 'Dog sledding on a glacier',
         tl.to(c, { xPercent: off * 120, yPercent: -10 - Math.abs(off) * 14, scale: 1.25, rotation: off * 4, autoAlpha: 0, duration: 0.9, ease: 'power2.in' }, 0);
       });
       tl.to('[data-plate]', { scale: 1.18, duration: 0.9, ease: 'power1.in' }, 0);
+      // once the letters are gone the cutout isn't needed: she's in the photo underneath
+      tl.set('[data-plate] .cut, [data-name]', { autoAlpha: 0 }, 0.92);
     },
   });
 
