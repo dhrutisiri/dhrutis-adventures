@@ -153,7 +153,7 @@ export function tripMap(trip: Trip, width = 1000, height = 640) {
       ex = q.x + dx * t; ey = q.y + dy * t;
       angle = Math.atan2(dy, dx) * 180 / Math.PI;
     }
-    return { ...(off ? { x: r(ex), y: r(ey) } : p), off, angle: r(angle), slug: s.slug, name: s.name, kind: s.kind ?? 'place', number: isPlace ? ++n : undefined, side: s.labelSide ?? 'right' };
+    return { ...(off ? { x: r(ex), y: r(ey) } : p), off, angle: r(angle), slug: s.slug, name: s.name, label: s.mapLabel ?? s.name, kind: s.kind ?? 'place', number: isPlace ? ++n : undefined, side: s.labelSide ?? 'right' };
   });
 
   // scale bar: how many px is 10, 50 or 100 miles here

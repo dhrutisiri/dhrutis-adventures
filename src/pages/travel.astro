@@ -33,11 +33,24 @@ const fmtDate = (d?: string) => (d ? new Date(d + 'T12:00:00').toLocaleDateStrin
 const modeWord: Record<string, string> = { start: 'Start', drive: 'Drove', flight: 'Flew', train: 'Train', boat: 'Boat', walk: 'Walked' };
 
 const rolls = logged.map((t) => {
-  const map = tripMap(t, 1000, 680);
+  const map = tripMap(t, 1000, 1250);
+  // one smooth line through the stops in order, like the photo-over-route graphics
+  const pts = map.pins.filter((p) => p.kind === 'place' && !p.off);
+  let line = '';
+  if (pts.length > 1) {
+    const f = (n: number) => Math.round(n * 10) / 10;
+    line = `M${f(pts[0].x)},${f(pts[0].y)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] ?? pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] ?? p2;
+      const k = 0.18;
+      line += ` C${f(p1.x + (p2.x - p0.x) * k)},${f(p1.y + (p2.y - p0.y) * k)} ${f(p2.x - (p3.x - p1.x) * k)},${f(p2.y - (p3.y - p1.y) * k)} ${f(p2.x)},${f(p2.y)}`;
+    }
+  }
+  const mapPhoto = t.mapPhoto ?? t.hero;
   const route = routeStops(t);
   const frames = t.stops.flatMap((s) => (s.media ?? []).map((m) => ({ ...m, stop: s.name, kind: s.kind ?? 'place', ratio: (D[m.src]?.[0] ?? 4) / (D[m.src]?.[1] ?? 3) })));
   const food = t.stops.filter((s) => s.kind === 'food' || s.kind === 'coffee');
-  return { t, map, route, frames, food, miles: tripMiles(t) };
+  return { t, map, line, mapPhoto, route, frames, food, miles: tripMiles(t) };
 });
 ---
 <Base page="travel" title="Travel" description="Dhruti’s trips, one roll of film each: Alaska, Chicago, and what’s next.">
@@ -85,7 +98,7 @@ const rolls = logged.map((t) => {
     })}
   </nav>
 
-  {rolls.map(({ t, map, route, frames, food, miles }, ri) => (<>
+  {rolls.map(({ t, map, line, mapPhoto, route, frames, food, miles }, ri) => (<>
     {ri > 0 && (
       <section class="between" data-stepin aria-label={`From ${rolls[ri - 1].t.name} to ${t.name}`}>
         <div class="bstage" data-si-stage>
@@ -127,25 +140,16 @@ const rolls = logged.map((t) => {
 
       <!-- route map + stop list -->
       <section class="wrap route" aria-label={`${t.name} route`}>
-        <figure class="map" data-map>
+        <figure class="map" data-map style={`aspect-ratio:${map.width}/${map.height}`}>
+          {mapPhoto && <img class="mphoto" src={`${mapPhoto.src}-1600.webp`} srcset={`${mapPhoto.src}-800.webp 800w, ${mapPhoto.src}-1600.webp 1600w`} sizes="(max-width: 900px) 100vw, 60vw" alt="" loading="lazy" style={`object-position:${t.mapFocalPoint ?? '50% 50%'}`} />}
           <svg viewBox={`0 0 ${map.width} ${map.height}`} role="img" aria-label={`Map of the ${t.name} route through ${route.map((s) => s.name).join(', ')}`}>
-            <rect width={map.width} height={map.height} class="sea" />
-            <path class="grat" d={map.graticule} />
-            <path class="land" d={map.land} />
-            <path class="lake" d={map.lakes} />
-            <path class="state" d={map.states} />
-            {map.labels.map((l) => <text class="water" x={l.x} y={l.y} style={`font-size:${l.size}px`}>{l.text}</text>)}
-            {map.legs.map((l, i) => <path class:list={['leg', l.mode]} d={l.d} pathLength="1" style={`--i:${i}`} />)}
+            <path class="line" d={line} pathLength="1" />
             {map.pins.map((p) => p.kind === 'place' ? (
               <g class:list={['pin', { off: p.off }]} data-pin={p.slug} transform={`translate(${p.x} ${p.y})`}>
-                {p.off ? <path d="M-9 -6 L6 0 L-9 6 Z" transform={`rotate(${p.angle})`} class="arrow" /> : <circle r="13" />}
-                {!p.off && <text class="pn" y="4.5">{p.number}</text>}
-                <text class="pl" x={p.side === 'left' ? -20 : 20} y="5" text-anchor={p.side === 'left' ? 'end' : 'start'}>{p.name}</text>
+                {p.off ? <path d="M-14 -10 L10 0 L-14 10 Z" transform={`rotate(${p.angle})`} class="arrow" /> : <circle r="15" />}
+                <text class="pl" x={p.side === 'left' ? -28 : 28} y="9" text-anchor={p.side === 'left' ? 'end' : 'start'}>{p.label}</text>
               </g>
-            ) : (
-              <g class:list={['pin', 'treat', p.kind]} data-pin={p.slug} transform={`translate(${p.x} ${p.y})`}><rect x="-6" y="-6" width="12" height="12" rx="2" transform="rotate(45)" /></g>
-            ))}
-            <g class="scale" transform={`translate(28 ${map.height - 30})`}><path d={`M0 0h${map.scale.px}`} /><path d={`M0 -5v10M${map.scale.px} -5v10`} /><text x={map.scale.px + 10} y="4">{map.scale.miles} mi</text></g>
+            ) : null)}
           </svg>
         </figure>
         <ol class="stops">
@@ -315,30 +319,21 @@ const rolls = logged.map((t) => {
 
   /* ---------- route ---------- */
   .route { display: grid; grid-template-columns: 1.6fr 1fr; gap: 2rem; margin-top: 2rem; align-items: start; }
-  .map { margin: 0; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--line); background: #0d0c0b; }
-  .map svg { width: 100%; height: auto; }
-  .map .sea { fill: #0f1416; }
-  .map .grat { fill: none; stroke: rgb(var(--paper-c) / .05); stroke-width: .6; }
-  .map .land { fill: var(--ink-3); stroke: rgb(var(--paper-c) / .18); stroke-width: .7; }
-  .map .lake { fill: #0f1416; }
-  .map .state { fill: none; stroke: rgb(var(--paper-c) / .08); stroke-width: .6; }
-  .map .water { fill: rgb(var(--paper-c) / .28); font-family: var(--serif); font-style: italic; text-anchor: middle; letter-spacing: .02em; }
-  .leg { fill: none; stroke: var(--safelight); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
-  .leg.flight { stroke: var(--paper); stroke-width: 1.6; }
-  .leg.boat { stroke: #7fc4d8; }
-  .map.drawn .leg { animation: draw 1400ms var(--ease-in-out) forwards; animation-delay: calc(var(--i) * 380ms); }
-  .pin circle { fill: var(--ink); stroke: var(--safelight); stroke-width: 2; transition: fill 250ms ease, r 250ms var(--ease-out); }
-  .pin .pn { fill: var(--paper); font-family: var(--mono); font-style: italic; font-size: 15px; text-anchor: middle; pointer-events: none; }
-  .pin .pl { fill: var(--paper); font-family: var(--sans); font-size: 17px; paint-order: stroke; stroke: #0d0c0b; stroke-width: 4px; stroke-linejoin: round; }
-  .pin .arrow { fill: var(--safelight); }
-  .pin.treat rect { fill: #e7b06a; stroke: #0d0c0b; stroke-width: 2; transition: scale 250ms var(--ease-out); transform-box: fill-box; transform-origin: center; }
-  .pin.treat.coffee rect { fill: #c08a5b; }
+  .map { margin: 0; position: relative; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--line); background: #1a1511; }
+  .map .mphoto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .map::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(rgb(0 0 0 / .22), rgb(0 0 0 / .1) 40%, rgb(0 0 0 / .3)); pointer-events: none; }
+  .map svg { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; }
+  .map .water { fill: rgb(255 255 255 / .6); font-family: var(--sans); font-size: 22px; text-anchor: middle; letter-spacing: .04em; paint-order: stroke; stroke: rgb(0 0 0 / .25); stroke-width: 3px; }
+  .map .line { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 1px 3px rgb(0 0 0 / .35)); }
+  .map.drawn .line { animation: draw 2600ms var(--ease-in-out) forwards; }
+  .pin circle { fill: #fff; transition: fill 250ms ease, r 250ms var(--ease-out); filter: drop-shadow(0 1px 3px rgb(0 0 0 / .35)); }
+  .pin .pl { fill: #fff; font-family: var(--sans); font-size: 30px; line-height: 1; paint-order: stroke; stroke: rgb(0 0 0 / .35); stroke-width: 4px; stroke-linejoin: round; }
+  .pin .arrow { fill: #fff; }
+  .pin.treat circle { fill: rgb(255 255 255 / .85); }
   .pin, .pin * { transition: opacity 250ms ease; }
-  .map.focus .pin:not(.on) { opacity: .3; }
-  .pin.on circle { fill: var(--safelight); r: 16; }
-  .pin.on.treat rect { scale: 1.6; }
-  .scale path { stroke: var(--paper); stroke-width: 1.5; fill: none; }
-  .scale text { fill: var(--fog); font-family: var(--mono); font-style: italic; font-size: 16px; }
+  .map.focus .pin:not(.on) { opacity: .35; }
+  .pin.on circle { fill: var(--em); r: 19; }
+  .pin.on.treat circle { r: 11; }
   .stops { display: grid; align-content: start; }
   .stop { display: grid; grid-template-columns: 2.4rem 1fr auto; gap: 1rem; align-items: baseline; padding: .95rem .4rem; border-bottom: 1px solid var(--line); cursor: default; transition: background 200ms ease, padding 300ms var(--ease-out); }
   .stop .sname { font-family: var(--serif); font-size: 1.5rem; line-height: 1.1; }

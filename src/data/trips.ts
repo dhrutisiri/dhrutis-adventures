@@ -21,6 +21,7 @@ export interface Stop {
   song?: { title: string; artist: string; url?: string };
   goBack?: 'yes' | 'maybe' | 'no';
   labelSide?: 'left' | 'right';
+  mapLabel?: string; // shorter name for the route map
 }
 
 export interface Trip {
@@ -32,6 +33,8 @@ export interface Trip {
   end?: string;
   marker: [number, number]; // where the stamp sits on the world map
   hero?: Media;
+  mapPhoto?: Media; // photo behind the route map; falls back to the hero
+  mapFocalPoint?: string; // css object-position for it, like '50% 40%'
   palette?: string[];
   mapFocus?: string[]; // stop slugs the map zooms to
   mapSpan?: number; // minimum degrees of longitude shown
@@ -80,7 +83,7 @@ export const trips: Trip[] = [
       },
       {
         // TODO confirm where the helicopter landed for dog sledding
-        slug: 'glacier-sledding', name: 'Dog sledding on the glacier', coords: [-148.95, 60.86], mode: 'flight', labelSide: 'right',
+        slug: 'glacier-sledding', name: 'Dog sledding on the glacier', mapLabel: 'Dog sledding', coords: [-148.95, 60.86], mode: 'flight', labelSide: 'right',
         media: [
           { src: '/media/trips/alaska/heli', alt: 'Dhruti grinning in a helicopter headset, glacier out the window' },
           { src: '/media/trips/alaska/sled', alt: 'A dog team pulling a sled across a white glacier' },
