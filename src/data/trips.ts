@@ -128,8 +128,7 @@ export const trips: Trip[] = [
     hero: { src: '/media/trips/chicago/hero', alt: 'The Chicago skyline in silhouette against an orange sunset over the water' },
     palette: ['#2b231c', '#807775', '#987e70', '#a09089', '#cb987e', '#edad80', '#f5c88c'],
     stops: [
-      { slug: 'west-lafayette', name: 'West Lafayette', coords: [-86.9081, 40.4259], mode: 'start', date: '2026-09-05', labelSide: 'right' },
-      { slug: 'art-institute', name: 'Art Institute', coords: [-87.6237, 41.8796], mode: 'drive', date: '2026-09-05', labelSide: 'left', media: [
+      { slug: 'art-institute', name: 'Art Institute', coords: [-87.6237, 41.8796], mode: 'start', date: '2026-09-05', labelSide: 'left', media: [
         { src: '/media/trips/chicago/art-gallery', alt: 'Dhruti walking through a gallery between two framed paintings' },
         { src: '/media/trips/chicago/art-statues', alt: 'Marble statues and busts in a dim gallery' },
       ] },
